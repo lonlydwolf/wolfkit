@@ -21,3 +21,5 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm test
+      - run: node evals/check.mjs
+      - run: node --test evals/check.test.mjs

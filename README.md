@@ -21,6 +21,14 @@ Choose your preferred tool and any subset of skills when prompted. Add `-g` to i
 
 See [skills/core/README.md](skills/core/README.md) for invocation details and terminal usage examples.
 
+## Incubating skills
+
+| Skill | Invocation | What it does |
+|---|---|---|
+| [mine-threads](skills/incubating/mine-threads/SKILL.md) | Manual only | Mines T3 Code threads for repeated friction or standout openings and proposes 1 to 3 concrete skill improvements. |
+
+See [skills/incubating/README.md](skills/incubating/README.md) for incubating skill notes.
+
 ## Catalog and development
 
 - Active skills are registered in the [skill catalog](.claude-plugin/README.md) ([marketplace.json](.claude-plugin/marketplace.json)).

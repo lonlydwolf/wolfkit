@@ -24,6 +24,21 @@
         "./file-pr",
         "./jj-commit-message"
       ]
+    },
+    {
+      "name": "wolfkit-incubating",
+      "description": "Candidate skills currently being tested in real work.",
+      "source": "./skills/incubating",
+      "category": "development",
+      "tags": [
+        "wolfkit",
+        "incubating",
+        "t3-code",
+        "workflow"
+      ],
+      "skills": [
+        "./mine-threads"
+      ]
     }
   ]
 }
