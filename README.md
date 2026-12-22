@@ -1,18 +1,6 @@
 # Wolfkit
 
-Standalone agent skills for everyday software engineering work, extracted from `lonlydwolf/skills` with commit history preserved. The Faculty learning-course skills live separately in `lonlydwolf/faculty`.
-
-The five extracted skills currently live under [skills/in-progress](skills/in-progress/README.md) while Wolfkit's dedicated structure is prepared:
-
-| Skill | What it does |
-|---|---|
-| [audit](skills/in-progress/audit/SKILL.md) | Audits a repository or one area of it and reports how it works, what is wrong with evidence, and what to do about each problem without changing files. |
-| [request-review](skills/in-progress/request-review/SKILL.md) | Runs a second-model review on a finished task or whole change, with each author answering the findings on their own part. |
-| [file-pr](skills/in-progress/file-pr/SKILL.md) | Writes a pull request description covering why the change exists, what changed, what was verified, and the merge risk. |
-| [jj-commit-message](skills/in-progress/jj-commit-message/SKILL.md) | Writes a Jujutsu (`jj`) change description from its diff following the repository's conventions. |
-| [at-a-glance](skills/in-progress/at-a-glance/SKILL.md) | Formats agent replies so a reader can quickly scan the answer, blockers, and next action. |
-
-Each skill is independent and registered in the [skill catalog](.claude-plugin/README.md) ([marketplace.json](.claude-plugin/marketplace.json)).
+Standalone agent skills for everyday software engineering work. Learning-course skills live separately in [lonlydwolf/faculty](https://github.com/lonlydwolf/faculty).
 
 ## Install
 
@@ -20,7 +8,32 @@ Each skill is independent and registered in the [skill catalog](.claude-plugin/R
 npx skills@latest add lonlydwolf/wolfkit
 ```
 
-Choose your preferred tool and any subset of skills you want. See [skills/in-progress/README.md](skills/in-progress/README.md) for invocation notes and terminal usage examples.
+Choose your preferred tool and any subset of skills when prompted. Add `-g` to install globally.
+
+## Core skills
+
+| Skill | Invocation | What it does |
+|---|---|---|
+| [at-a-glance](skills/core/at-a-glance/SKILL.md) | Manual only | Formats agent replies so a reader can quickly scan the answer, blockers, and next action. |
+| [request-review](skills/core/request-review/SKILL.md) | Manual only | Runs a second-model review on a finished task or whole change, with each author answering the findings on their own part. |
+| [file-pr](skills/core/file-pr/SKILL.md) | Model-invocable or manual | Writes a pull request description covering why the change exists, what changed, what was verified, and the merge risk. |
+| [jj-commit-message](skills/core/jj-commit-message/SKILL.md) | Model-invocable or manual | Writes a Jujutsu (`jj`) change description from its diff following the repository's conventions. |
+
+See [skills/core/README.md](skills/core/README.md) for invocation details and terminal usage examples.
+
+## Incubating skills
+
+| Skill | Invocation | What it does |
+|---|---|---|
+| [mine-threads](skills/incubating/mine-threads/SKILL.md) | Manual only | Mines T3 Code threads for repeated friction or standout openings and proposes 1 to 3 concrete skill improvements. |
+
+See [skills/incubating/README.md](skills/incubating/README.md) for incubating skill notes.
+
+## Catalog and development
+
+- Active skills are registered in the [skill catalog](.claude-plugin/README.md) ([marketplace.json](.claude-plugin/marketplace.json)).
+- Parked skills live in [skills/archive](skills/archive/README.md) and are excluded from the catalog.
+- Local linking, validation, and authoring rules are documented in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 

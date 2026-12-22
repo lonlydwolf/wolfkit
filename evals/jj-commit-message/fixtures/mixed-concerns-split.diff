@@ -1,0 +1,48 @@
+diff --git a/src/http/client.ts b/src/http/client.ts
+index 61d4021..a94e7c8 100644
+--- a/src/http/client.ts
++++ b/src/http/client.ts
+@@ -8,7 +8,9 @@ export async function fetchWithTimeout(
+   const controller = new AbortController();
+   const timer = setTimeout(() => controller.abort(), timeoutMs);
+ 
+-  const response = await fetch(url, { signal: controller.signal });
+-  clearTimeout(timer);
+-  return response;
++  try {
++    return await fetch(url, { signal: controller.signal });
++  } finally {
++    clearTimeout(timer);
++  }
+ }
+diff --git a/src/http/client.test.ts b/src/http/client.test.ts
+index 2b7e115..f0c8812 100644
+--- a/src/http/client.test.ts
++++ b/src/http/client.test.ts
+@@ -6,3 +6,13 @@ test("fetchWithTimeout returns response on success", async () => {
+   const res = await fetchWithTimeout("https://example.test/ok", 5000);
+   assert.equal(res.status, 200);
+ });
++
++test("fetchWithTimeout clears its timer when fetch rejects", async (t) => {
++  let cleared = false;
++  t.mock.method(globalThis, "clearTimeout", () => {
++    cleared = true;
++  });
++  t.mock.method(globalThis, "fetch", async () => Promise.reject(new Error("boom")));
++  await assert.rejects(() => fetchWithTimeout("https://example.test/fail", 5000));
++  assert.equal(cleared, true);
++});
+diff --git a/README.md b/README.md
+index 3e109aa..b17c42d 100644
+--- a/README.md
++++ b/README.md
+@@ -3,7 +3,7 @@
+ Small HTTP client utilities.
+ 
+ ## Requirements
+-- Node.js 18 or later
++- Node.js 22 or later
+ 
+ ## Install
+ ```sh
