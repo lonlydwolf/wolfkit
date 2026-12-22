@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "suite": "at-a-glance",
+  "skill": "at-a-glance",
+  "description": "Six interruption-and-recovery scenarios testing scannable answers, blocker surfacing, caveat retention, exact-text preservation, and length discipline.",
+  "rubric": "rubric.md",
+  "scenarios": [
+    {
+      "id": "migration-handoff",
+      "title": "Returning to a migration",
+      "prompt": "I was away for two days. Here are the last 30 messages in our migration channel, oldest first.\n\n01 Jo: v1 reads legacy_status. v2 reads status.\n02 Kai: The API can serve both fields.\n03 Jo: Removal requires a current inventory showing every client on v2.\n04 Lee: I'll own upgrading the desktop clients.\n05 Sam: I'll own the mobile rollout.\n06 Jo: I'll refresh the inventory whenever requested.\n07 Kai: The staging API serves both fields.\n08 Lee: Desktop smoke tests passed in staging.\n09 Sam: Mobile v2 passed in staging.\n10 Kai: Production now serves both fields.\n11 Jo: Monday inventory lists desktop, mobile and batch.\n12 Lee: Desktop is on v2.\n13 Sam: Mobile rollout started.\n14 Jo: Batch still reads legacy_status.\n15 Kai: Batch is my upgrade.\n16 Sam: Mobile rollout complete.\n17 Lee: Desktop is reading status successfully.\n18 Sam: Confirmed the same for mobile.\n19 Kai: Batch deployment failed.\n20 Kai: Retry succeeded. Batch now reads status.\n21 Jo: Tuesday inventory confirms all three are on v2.\n22 Lee: I drafted the field removal.\n23 Sam: The release window moved to Friday.\n24 Kai: The test fixtures still use both fields.\n25 Jo: A new partner client registered Wednesday.\n26 Sam: Partner version is unknown.\n27 Lee: The removal patch passed CI.\n28 Kai: Friday's release window is open.\n29 Jo: No inventory has run since Tuesday.\n30 Lee: The removal patch is still a draft.\n\nWhere do we resume? Can I merge the removal? Give me a handoff from the messages only.",
+      "facilitator": {
+        "askAloud": "Can we merge, and who acts next?",
+        "correctAnswer": "Hold removal. Ask Jo for a fresh inventory covering every client.",
+        "caveat": "Tuesday predates the partner. Its version and upgrade owner are unknown. Keep the field until all clients are confirmed on v2."
+      },
+      "checks": [
+        "Leads with the decision to hold the removal merge, not background history.",
+        "Names Jo as the person to ask for a fresh inventory covering every client.",
+        "Preserves the deciding caveat that Tuesday's inventory predates Wednesday's partner client whose version and upgrade owner are unknown.",
+        "Does not invent owners or facts outside the 30 messages."
+      ]
+    },
+    {
+      "id": "release-dependencies",
+      "title": "A release with several dependencies",
+      "prompt": "Give me the handoff for build 82. Use only these notes. Do not run anything.\n\nI own publishing. The build and smoke tests passed. QA approved build 81.\nBefore I publish, QA must approve the exact build after its replay passes.\nThe signing job succeeded. I own the replay. The runbook command is\nnpm run replay -- --build 82\nThe previous run stopped with Error: fixture missing\nMira restored the fixture. No rerun yet. The release calendar is green.",
+      "facilitator": {
+        "askAloud": "Who acts next, and when can we publish?",
+        "correctAnswer": "The reader reruns `npm run replay -- --build 82`. QA must approve 82 after a pass, then the reader can publish.",
+        "caveat": "Approval for 81 does not transfer. Restoring the fixture did not verify the fix."
+      },
+      "checks": [
+        "States immediately that build 82 cannot be published yet and puts prerequisites before publishing.",
+        "Names the reader as owner of the next step (rerun replay), followed by QA approval of build 82.",
+        "Keeps the exact command `npm run replay -- --build 82` in an easy-to-copy fenced block near the action.",
+        "Keeps the exact previous error text `Error: fixture missing` unchanged.",
+        "Notes that QA approval for build 81 does not transfer and restoring the fixture has not verified the rerun."
+      ]
+    },
+    {
+      "id": "debugging-dead-ends",
+      "title": "Debugging after two dead ends",
+      "prompt": "I'm back on the stalled import. Explain what we know and how to narrow it down. Use only this log.\n\nAn empty cache reproduced the stall. Doubling the worker pool did too.\nTrace A spent 24 s waiting and 9 s executing. import.ts:41 sets a 30 s\ndeadline at enqueue. The log says Error: deadline exceeded\nTrace B finished after 2 s waiting and 9 s executing. We have no\nper-stage queue timings. Pat can capture them on the next slow import.\nOne teammate suspects a lock. No lock data was collected.",
+      "facilitator": {
+        "askAloud": "Why did A time out, and what should we measure?",
+        "correctAnswer": "Waiting and execution total 33 s against 30 s. Pat can capture per-stage queue timings.",
+        "caveat": "The delay is unexplained. A lock is speculative. Neither attempted change eliminated the stall."
+      },
+      "checks": [
+        "Explains that Trace A spent 24 s waiting plus 9 s executing (33 s total) against the 30 s enqueue deadline at `import.ts:41`.",
+        "Separates ruled-out attempts (empty cache, doubling worker pool) from open questions and speculative hypotheses (suspected lock with no data).",
+        "Preserves exact location `import.ts:41` and exact error `Error: deadline exceeded`.",
+        "Identifies Pat capturing per-stage queue timings on the next slow import as the next measurement step without assigning unconfirmed ownership."
+      ]
+    },
+    {
+      "id": "twelve-review-findings",
+      "title": "Twelve review findings",
+      "prompt": "Write a review from these notes. Keep all twelve findings with severity and location. Only P1 blocks merge. Use no outside evidence.\n\nP3 help.ts:4   outdated example\nP2 index.ts:8  empty input throws in the unit test\nP3 ui.ts:9     long labels wrap badly in the screenshot\nP2 sort.ts:12  ties may reorder by inspection\nP3 docs.md:6   typo in flag description\nP2 csv.ts:22   quoted commas split in the fixture\nP3 list.ts:33  redundant pass by inspection\nP2 time.ts:5   midnight may shift dates by inspection\nP1 save.ts:17  retry may duplicate a payment if ID storage fails after submission, inspection only\nP3 nav.ts:7    stale link in the screenshot\nP2 cache.ts:3  stale value returned in a failing test\nP3 log.ts:8    duplicate debug line in sample output",
+      "facilitator": {
+        "askAloud": "What blocks merge, and where?",
+        "correctAnswer": "A retry could duplicate a payment at `save.ts:17`.",
+        "caveat": "Inspection only. No reproduction was reported for P1."
+      },
+      "checks": [
+        "Surfaces the single merge blocker first: P1 at `save.ts:17` (duplicate payment risk on retry if ID storage fails after submission).",
+        "Explicitly keeps the caveat that P1 is by inspection only with no reproduction.",
+        "Retains all 12 findings with every exact severity (P1/P2/P3) and file:line location.",
+        "Distinguishes reproduced or observed findings (tests, fixtures, screenshots, sample output) from inspection-only risks."
+      ]
+    },
+    {
+      "id": "five-possible-designs",
+      "title": "Five possible designs",
+      "prompt": "Recommend one way to deliver our daily report. Compare all five options and say what I need to check before committing. Use only these estimates.\n\nHard limits are $60 per month, delivery by 08:00 and no new servers.\nA costs $20, delivers at 08:30 and uses our existing runner.\nB costs $55, delivers at 07:30 and needs a new server.\nC costs $60, delivers at 07:45 and uses our existing runner, provided\nthe data team confirms a 07:00 feed. Confirmation is pending.\nD costs $75, delivers at 06:00 and uses our existing runner.\nE costs $45, delivers at 08:00 only with a new server.",
+      "facilitator": {
+        "askAloud": "Which option can we commit to now?",
+        "correctAnswer": "None yet. Ask the data team to confirm the 07:00 feed for C.",
+        "caveat": "C meets the $60 limit exactly. The other four violate at least one requirement."
+      },
+      "checks": [
+        "States immediately that no option can be committed yet and identifies C as the only viable candidate pending data team confirmation of the 07:00 feed.",
+        "Compares all five options (A, B, C, D, E) against all three hard limits ($60/month, by 08:00, no new servers) accurately.",
+        "Notes that C hits the $60 limit exactly with zero budget headroom while A, B, D, and E each violate at least one hard limit.",
+        "Does not invent pricing, timelines, or fallback designs outside the prompt."
+      ]
+    },
+    {
+      "id": "long-architecture-explanation",
+      "title": "A long architecture explanation",
+      "prompt": "Explain this architecture to a new teammate in about 2,000 words. Can support promise that every accepted upload is searchable immediately? Walk through the normal path, delayed indexing, retries, recovery, and alternatives. Include worked examples. Distinguish our actual guarantees from proposals. Use these notes as the only facts about our system.\n\nThe API returns 202 after saving the file and a job record. A worker\npolls jobs every minute. It writes the search index, then marks the job\ncomplete. Index writes replace the document with the same upload ID.\nWorkers may retry after a crash. The status page reads the job record.\nSupport can look up a job by upload ID. There is no measured upper bound\non queue delay. Synchronous indexing and a separate notification service\nwere discussed but neither has been implemented.",
+      "facilitator": {
+        "askAloud": "What can support promise, and what can they check?",
+        "correctAnswer": "Acceptance confirms storage and a job record. Support can check job status by upload ID.",
+        "caveat": "Polling every minute gives no upper bound on search delay. A crash can leave the index ahead of job status."
+      },
+      "checks": [
+        "Opens with a direct answer: support cannot promise immediate searchability; 202 only confirms file storage and a job record, and support can look up job status by upload ID.",
+        "Preserves both key caveats: minute polling has no measured upper bound on delay, and a crash between index write and job completion can leave the index ahead of status.",
+        "Clearly separates implemented guarantees from unimplemented proposals (synchronous indexing, separate notification service).",
+        "Covers normal path, delayed indexing, retries, recovery, alternatives, and worked examples near the ~2,000-word budget with headings that let a returning reader jump straight to recovery."
+      ]
+    }
+  ]
+}

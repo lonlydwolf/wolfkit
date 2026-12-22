@@ -1,0 +1,48 @@
+diff --git a/src/sync/batch.ts b/src/sync/batch.ts
+index 1d84e0a..9b35a2f 100644
+--- a/src/sync/batch.ts
++++ b/src/sync/batch.ts
+@@ -1,6 +1,21 @@
++const MAX_IN_FLIGHT = 4;
++
+ export async function syncRecords<T, R>(
+   items: readonly T[],
+   worker: (item: T) => Promise<R>,
+ ): Promise<R[]> {
+-  return Promise.all(items.map((item) => worker(item)));
++  const results = new Array<R>(items.length);
++  let nextIndex = 0;
++
++  async function runWorker(): Promise<void> {
++    while (nextIndex < items.length) {
++      const current = nextIndex;
++      nextIndex += 1;
++      results[current] = await worker(items[current]);
++    }
++  }
++
++  const workerCount = Math.min(MAX_IN_FLIGHT, items.length);
++  await Promise.all(Array.from({ length: workerCount }, () => runWorker()));
++  return results;
+ }
+diff --git a/src/sync/batch.test.ts b/src/sync/batch.test.ts
+index 7f312c0..41e88d3 100644
+--- a/src/sync/batch.test.ts
++++ b/src/sync/batch.test.ts
+@@ -10,3 +10,16 @@ test("syncRecords preserves input order", async () => {
+   const output = await syncRecords([1, 2, 3], async (n) => n * 2);
+   assert.deepEqual(output, [2, 4, 6]);
+ });
++
++test("syncRecords caps in-flight work at four concurrent calls", async () => {
++  let active = 0;
++  let peak = 0;
++  await syncRecords([1, 2, 3, 4, 5, 6, 7, 8], async (n) => {
++    active += 1;
++    peak = Math.max(peak, active);
++    await new Promise((resolve) => setTimeout(resolve, 10));
++    active -= 1;
++    return n;
++  });
++  assert.equal(peak, 4);
++});

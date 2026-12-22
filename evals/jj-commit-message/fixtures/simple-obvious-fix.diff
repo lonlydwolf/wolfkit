@@ -1,0 +1,29 @@
+diff --git a/src/config/port.ts b/src/config/port.ts
+index 4a2c910..8e71b3f 100644
+--- a/src/config/port.ts
++++ b/src/config/port.ts
+@@ -1,7 +1,7 @@
+ export function parsePort(raw: string): number {
+   const value = Number(raw);
+-  if (!Number.isInteger(value) || value < 0) {
+-    throw new RangeError(`Invalid port: ${raw}`);
++  if (!Number.isInteger(value) || value < 1 || value > 65535) {
++    throw new RangeError(`Port must be an integer between 1 and 65535, got: ${raw}`);
+   }
+   return value;
+ }
+diff --git a/src/config/port.test.ts b/src/config/port.test.ts
+index 91bc204..d4f019a 100644
+--- a/src/config/port.test.ts
++++ b/src/config/port.test.ts
+@@ -6,6 +6,9 @@ test("parsePort accepts valid TCP port numbers", () => {
+   assert.equal(parsePort("8080"), 8080);
+ });
+ 
+-test("parsePort rejects negative ports", () => {
++test("parsePort rejects out-of-range ports", () => {
+   assert.throws(() => parsePort("-1"), RangeError);
++  assert.throws(() => parsePort("0"), RangeError);
++  assert.throws(() => parsePort("65536"), RangeError);
++  assert.throws(() => parsePort("80.5"), RangeError);
+ });

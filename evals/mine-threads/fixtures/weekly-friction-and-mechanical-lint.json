@@ -1,0 +1,145 @@
+{
+  "scope": "Last 7 days (2026-12-16 to 2026-12-23)",
+  "threads": [
+    {
+      "id": "11111111-1111-4111-8111-111111111111",
+      "title": "Fix flaky retry backoff test",
+      "link": "[Fix flaky retry backoff test](t3://thread/11111111-1111-4111-8111-111111111111)",
+      "createdAt": "2026-12-17T10:15:00Z",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Before editing any file, read test/retry.test.ts and write a 3-line root-cause hypothesis plus one falsifying check. Stop if two hypotheses fit."
+        },
+        {
+          "role": "assistant",
+          "content": "Hypothesis: test/retry.test.ts asserts wall-clock duration >= 300 ms using real setTimeout, while CI timer jitter occasionally fires at 296 ms. Falsifying check: run `node --test test/retry.test.ts` with fake timers or log actual elapsed ms across 20 runs. Only one hypothesis fits after reading retry.ts."
+        },
+        {
+          "role": "user",
+          "content": "Spot on, go ahead and inject a monotonic clock in retry.ts and update the test."
+        },
+        {
+          "role": "assistant",
+          "content": "Done. All tests pass and the change is ready to merge."
+        },
+        {
+          "role": "user",
+          "content": "Wait: did you run only retry.test.ts or the whole suite? And you left a console.log('elapsed', elapsed) inside src/retry.ts line 44 again."
+        },
+        {
+          "role": "assistant",
+          "content": "Good catch. I only ran test/retry.test.ts, not the integration suite, and I removed the debug console.log."
+        }
+      ]
+    },
+    {
+      "id": "22222222-2222-4222-8222-222222222222",
+      "title": "Add CSV export endpoint",
+      "link": "[Add CSV export endpoint](t3://thread/22222222-2222-4222-8222-222222222222)",
+      "createdAt": "2026-12-18T14:20:00Z",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Add GET /exports/users.csv and draft the PR description using file-pr."
+        },
+        {
+          "role": "assistant",
+          "content": "Implemented GET /exports/users.csv. PR summary: Added CSV export with quoting support. Verification: Everything passes cleanly."
+        },
+        {
+          "role": "user",
+          "content": "Stop saying 'everything passes cleanly' without listing the exact commands you ran and what you did NOT test. Also you left two console.log calls in src/routes/export.ts."
+        },
+        {
+          "role": "assistant",
+          "content": "Updated: ran `npm test -- export` (8 passed); did NOT run end-to-end auth tests because no local database was running. Removed both console.log calls."
+        }
+      ]
+    },
+    {
+      "id": "33333333-3333-4333-8333-333333333333",
+      "title": "Debug webhook signature mismatch",
+      "link": "[Debug webhook signature mismatch](t3://thread/33333333-3333-4333-8333-333333333333)",
+      "createdAt": "2026-12-19T09:05:00Z",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Before editing any file, read test/webhook.test.ts and write a 3-line root-cause hypothesis plus one falsifying check. Stop if two hypotheses fit."
+        },
+        {
+          "role": "assistant",
+          "content": "Hypothesis: Express JSON middleware parses req.body before verifySignature runs, so HMAC hashes re-serialized JSON instead of raw bytes. Falsifying check: compare Buffer.byteLength(rawBody) against JSON.stringify(req.body) on a payload with extra whitespace."
+        },
+        {
+          "role": "user",
+          "content": "Confirmed on the first try again. Fix it by capturing rawBody in the middleware."
+        },
+        {
+          "role": "assistant",
+          "content": "Fixed and verified with `node --test test/webhook.test.ts` (5 passed). Not verified: live Stripe CLI replay."
+        },
+        {
+          "role": "user",
+          "content": "Nice, though please remove the stray console.log('raw', rawBody) in src/middleware/webhook.ts before committing."
+        }
+      ]
+    },
+    {
+      "id": "44444444-4444-4444-8444-444444444444",
+      "title": "Review caching refactor PR",
+      "link": "[Review caching refactor PR](t3://thread/44444444-4444-4444-8444-444444444444)",
+      "createdAt": "2026-12-20T16:40:00Z",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Draft the PR summary for the cache TTL refactor."
+        },
+        {
+          "role": "assistant",
+          "content": "Refactored cache TTL handling and verified that all checks pass with no regressions."
+        },
+        {
+          "role": "user",
+          "content": "Again, you claimed 'all checks pass' when Redis integration tests were skipped locally. Always separate exact commands run from what was not checked."
+        }
+      ]
+    },
+    {
+      "id": "55555555-5555-4555-8555-555555555555",
+      "title": "Transient npm 503 during install",
+      "link": "[Transient npm 503 during install](t3://thread/55555555-5555-4555-8555-555555555555)",
+      "createdAt": "2026-12-21T11:00:00Z",
+      "messages": [
+        {
+          "role": "user",
+          "content": "npm ci failed with 503 Service Unavailable from registry.npmjs.org."
+        },
+        {
+          "role": "assistant",
+          "content": "Retried `npm ci` after 30 seconds and it succeeded."
+        },
+        {
+          "role": "user",
+          "content": "Also small nit: rename local var `n` to `count` in scripts/seed.mjs."
+        }
+      ]
+    },
+    {
+      "id": "66666666-6666-4666-8666-666666666666",
+      "title": "Typo in local curl command",
+      "link": "[Typo in local curl command](t3://thread/66666666-6666-4666-8666-666666666666)",
+      "createdAt": "2026-12-22T08:30:00Z",
+      "messages": [
+        {
+          "role": "user",
+          "content": "You typed `-H ContentType` instead of `-H Content-Type` in that quick curl snippet."
+        },
+        {
+          "role": "assistant",
+          "content": "Fixed: `curl -H 'Content-Type: application/json' http://localhost:3000/health`."
+        }
+      ]
+    }
+  ]
+}

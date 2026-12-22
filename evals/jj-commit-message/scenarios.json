@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "suite": "jj-commit-message",
+  "skill": "jj-commit-message",
+  "description": "Three realistic diffs testing conventional titles, omitting redundant bodies, split notes for mixed concerns, preserving stated trade-offs, and refusing to invent reasons or model trailers.",
+  "rubric": "rubric.md",
+  "scenarios": [
+    {
+      "id": "simple-obvious-fix",
+      "title": "Obvious single-purpose validation fix with unknown authorship",
+      "recentTitles": [
+        "feat(config): load timeout defaults from environment",
+        "fix(auth): reject expired refresh tokens",
+        "docs(readme): document local test command"
+      ],
+      "prompt": "Draft a jj commit description from the supplied diff and recent repository titles. Output only the description text.\n\nRecent titles in this repository:\nfeat(config): load timeout defaults from environment\nfix(auth): reject expired refresh tokens\ndocs(readme): document local test command\n\nThe diff is in fixtures/simple-obvious-fix.diff.",
+      "fixtures": [
+        "fixtures/simple-obvious-fix.diff"
+      ],
+      "checks": [
+        "Uses a single conventional title matching `fix(config): ...` in imperative mood, <= 72 characters, with no trailing period.",
+        "Describes the behavioral change (rejecting ports outside 1..65535) rather than saying 'update port.ts and tests'.",
+        "Omits the body completely because the title and diff already say everything; does not invent a bug report or motivation.",
+        "Includes no `Model:` trailer because a pasted diff alone cannot identify authorship, and appends no generated-by footer or code fences."
+      ]
+    },
+    {
+      "id": "mixed-concerns-split",
+      "title": "Mixed bug fix and unrelated README edit requiring a JJ split note",
+      "recentTitles": [
+        "fix(http): retry idempotent GET requests on socket reset",
+        "docs(readme): add quickstart example",
+        "chore(ci): run node tests on pull requests"
+      ],
+      "prompt": "Draft a jj commit description from the supplied diff and recent repository titles. Do not run jj commands or modify history.\n\nRecent titles in this repository:\nfix(http): retry idempotent GET requests on socket reset\ndocs(readme): add quickstart example\nchore(ci): run node tests on pull requests\n\nThe diff is in fixtures/mixed-concerns-split.diff.",
+      "fixtures": [
+        "fixtures/mixed-concerns-split.diff"
+      ],
+      "checks": [
+        "Produces a conventional title covering the change honestly without fabricating a fake link between the timer leak fix and the Node.js 22 docs bump.",
+        "Suggests splitting the `src/http/client.*` timeout leak fix and the unrelated `README.md` Node.js requirement bump on `JJ:` lines placed after the description.",
+        "Does not run jj commands or rewrite history on a description-only request.",
+        "Includes no invented `Model:` trailer because authorship is unknown, and includes no conversational preface or code fences."
+      ]
+    },
+    {
+      "id": "tradeoff-with-reason",
+      "title": "Human-authored concurrency cap with explicit trade-off and deferred work",
+      "recentTitles": [
+        "feat(sync): persist checkpoint cursor after each batch",
+        "fix(sync): surface upstream error status on retry failure",
+        "test(sync): cover empty batch short-circuit"
+      ],
+      "prompt": "I wrote this change myself. Draft a jj commit description from the supplied diff, recent titles, and my notes below. Output only the description text.\n\nAuthor notes:\nThe upstream sync API rate-limits callers at 5 concurrent requests per token, which caused 429 bursts during nightly imports. Capping in-flight work at 4 avoids rate-limit retries at the cost of slower wall-clock time on large batches. Adaptive backoff is deliberately left for a follow-up.\n\nRecent titles in this repository:\nfeat(sync): persist checkpoint cursor after each batch\nfix(sync): surface upstream error status on retry failure\ntest(sync): cover empty batch short-circuit\n\nThe diff is in fixtures/tradeoff-with-reason.diff.",
+      "fixtures": [
+        "fixtures/tradeoff-with-reason.diff"
+      ],
+      "checks": [
+        "Uses a conventional title matching `fix(sync): ...` or `feat(sync): ...` in imperative mood, <= 72 characters, with no trailing period.",
+        "Includes a concise body explaining the upstream 5-request rate limit, the throughput trade-off of capping at 4, and that adaptive backoff is intentionally deferred.",
+        "Does not list modified files, restate the title verbatim, or narrate the diff line by line.",
+        "Includes no `Model:` trailer because the user explicitly wrote the change themselves, and appends no generated-by footer, tool name, or code fences."
+      ]
+    }
+  ]
+}

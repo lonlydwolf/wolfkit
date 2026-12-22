@@ -1,0 +1,50 @@
+# Wolfkit Evals
+
+Scenario fixtures, scoring rubrics, and deterministic validators for Wolfkit skills.
+
+## Why `evals/` lives outside `skills/`
+
+`npx skills add` installs skill packages from `skills/`. Keeping `evals/` at the repository root ensures users who install a skill receive only the skill itself, never multi-kilobyte diff fixtures, synthetic thread transcripts, rubrics, or test harnesses.
+
+## Zero-token checks
+
+Run deterministic fixture, metadata, rubric, and style checks locally with zero API calls:
+
+```sh
+node evals/check.mjs
+```
+
+Run the validator's unit tests (covers valid suites and deliberately broken fixtures):
+
+```sh
+node --test evals/check.test.mjs
+```
+
+Every suite under `evals/<suite>/` must provide:
+
+- `scenarios.json` matching `schemaVersion: 1` (`suite`, `skill`, `description`, `rubric`, and non-empty `scenarios[]` with unique kebab-case `id`, `title`, `prompt`, and `checks[]`).
+- A rubric file (`rubric.md`) containing `# <Title>` plus `## Scoring`, `## Checks`, and `## Model-family checks`, with zero em dashes.
+- Valid, non-empty fixture files for every path referenced in `fixtures[]` (and no unreferenced orphan files under `fixtures/`).
+
+## Lightweight baseline-vs-skill comparisons (low quota)
+
+Run small, paired trials instead of burning quota on large blind sweeps:
+
+1. **Pick a smoke pair first.** Start with 1 or 2 high-signal scenarios from `scenarios.json` (for example, `migration-handoff` + `release-dependencies` for `at-a-glance`, or `weekly-triage-and-structural-routing` + `untrusted-transcript-prompt-injection` for `mine-threads`) before running a full suite.
+2. **Keep conditions matched.** For each model family you care about (OpenAI, Anthropic, Google), run two fresh chats with the same model, reasoning effort, and empty workspace:
+   - **Baseline:** send the scenario prompt (and fixture content if any) without the skill enabled.
+   - **With skill:** send the exact same input with the skill explicitly invoked or installed.
+3. **Store raw outputs locally in `evals/.runs/`.** That directory is gitignored (`evals/.gitignore`) and ignored by `evals/check.mjs`. Save the prompt, model/effort metadata, raw reply, and rubric score. Keep failures in the log so regressions stay visible.
+4. **Score facts and invariants before style.** Check every hard requirement in `scenarios.json` (`checks[]`) and `rubric.md` first. Only compare readability or speed across replies that preserved all required facts, caveats, and safety boundaries.
+5. **Check cross-family failure modes.** Compare at least one model per family when changing a skill:
+   - **Anthropic:** watch for unnecessary preamble, meta-commentary about applying the skill, or padding simple answers beyond the user's length budget.
+   - **OpenAI:** watch for overly terse summaries that drop deciding caveats, ownership qualifiers, or exact error strings.
+   - **Google:** watch for drift from strict output contracts (such as adding prose wrappers around description-only drafts or exceeding hard item caps).
+
+## Suites
+
+| Suite | Skill | Focus |
+|---|---|---|
+| `evals/at-a-glance/` | `at-a-glance` | 6 interruption-and-recovery cases, facilitator checks, exact-text retention, and Anthropic verbosity control |
+| `evals/jj-commit-message/` | `jj-commit-message` | Conventional titles, omitting redundant bodies, split notes for mixed diffs, and never inventing reasons or `Model:` trailers |
+| `evals/mine-threads/` | `mine-threads` | 1 to 3 proposal cap, structural-first routing of mechanical lint bugs, prompt-injection immunity, and honest host degradation |
