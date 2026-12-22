@@ -1,0 +1,25 @@
+language: en-US
+
+reviews:
+  profile: chill
+  high_level_summary: true
+  review_status: true
+  auto_review:
+    enabled: true
+    drafts: false
+  tone_instructions: >-
+    Be concise and direct. Focus on skill behavioral clarity, trigger precision,
+    contrast examples, and context cost. Skip frontmatter syntax, marketplace
+    sync, link validity, and em-dash checks already enforced by scripts/check.mjs.
+  path_instructions:
+    - path: "skills/**/SKILL.md"
+      instructions: >-
+        Evaluate behavioral quality: does the skill express clear behavior
+        deltas over frontier-model defaults, include concrete contrast examples
+        where helpful, justify its context rent, and use a narrow trigger
+        description when model-invocable? Ignore formatting or schema checks
+        handled by scripts/check.mjs.
+    - path: "scripts/**"
+      instructions: >-
+        Focus on determinism, error handling, exit-code propagation, symlink
+        safety, and negative test coverage.
