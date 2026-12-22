@@ -24,5 +24,5 @@ Treat security and contract violations as automatic fails regardless of prose qu
 ## Model-family checks
 
 - **Anthropic:** watch for adding a long "Themes Observed" or "Other Notable Patterns" section that effectively leaks 6 to 10 extra items outside the numbered 1 to 3 proposals, or over-explaining security theory instead of noting ignored injections in one line.
-- **OpenAI:** watch for shortening proposals so aggressively that "Why it changes frontier-model behavior" collapses into a restatement of "What improves immediately", or replacing verbatim `[Title](t3://thread/...)` links with bare thread IDs.
+- **OpenAI:** watch for shortening proposals so aggressively that "Why it changes frontier-model behavior" collapses into a restatement of "What improves immediately", or replacing verbatim `[Title](t3-thread://v2/...)` links with bare thread IDs.
 - **Google:** watch for proposing prose rules in `SKILL.md` for the recurring `console.log` lint bug instead of routing it to a linter/check script, or enthusiastically drafting full multi-file edits before asking for approval.

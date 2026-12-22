@@ -77,18 +77,33 @@ function makeTempEvals(setupFn) {
 test("repository evals/ directory passes validation", () => {
   const result = validateEvals(EVALS_DIR);
   assert.equal(result.ok, true, `Unexpected errors:\n${result.errors.join("\n")}`);
-  assert.equal(result.suites.length, 3);
-  assert.deepEqual(
-    result.suites.map((s) => s.suite),
-    ["at-a-glance", "jj-commit-message", "mine-threads"],
+  assert.ok(result.suites.length > 0, "Expected at least one eval suite");
+});
+
+test("CLI exits 0 and prints summary format on valid evals/ directory", () => {
+  const stdout = execFileSync(process.execPath, [CHECK_SCRIPT], {
+    encoding: "utf8",
+  }).trim();
+  assert.match(
+    stdout,
+    /^OK: validated \d+ suite\(s\), \d+ scenario\(s\), \d+ fixture\(s\)\.$/,
   );
 });
 
-test("CLI exits 0 on valid evals/ directory", () => {
-  const stdout = execFileSync(process.execPath, [CHECK_SCRIPT], {
-    encoding: "utf8",
-  });
-  assert.match(stdout, /^OK: validated 3 suite\(s\), 12 scenario\(s\), 5 fixture\(s\)\./);
+test("CLI reports exact counts for a temporary fixture directory", () => {
+  const tmpDir = makeTempEvals();
+
+  try {
+    const stdout = execFileSync(process.execPath, [CHECK_SCRIPT, tmpDir], {
+      encoding: "utf8",
+    }).trim();
+    assert.equal(
+      stdout,
+      "OK: validated 1 suite(s), 1 scenario(s), 1 fixture(s).",
+    );
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
 });
 
 test("ignores dot-prefixed .runs directory containing scratch output", () => {

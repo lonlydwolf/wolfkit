@@ -68,7 +68,7 @@ Weak:
 
 Better:
 > **1. Targeted edit to `skills/in-progress/request-review/SKILL.md` (Step 3)**
-> - **Evidence:** In [Fix retry timeout](t3://thread/example-1) and [Refactor queue parser](t3://thread/example-2), the author agent declined normal findings with one-line "not needed" replies without citing code or requirements, forcing the user to re-audit both files manually.
+> - **Evidence:** In [Fix retry timeout](t3-thread://v2/env-example/thread-1) and [Refactor queue parser](t3-thread://v2/env-example/thread-2), the author agent declined normal findings with one-line "not needed" replies without citing code or requirements, forcing the user to re-audit both files manually.
 > - **What improves immediately:** Declined or intentional answers arrive with verifiable citations so the user can accept or override them in seconds.
 > - **Why it changes frontier-model behavior:** Under pressure to close a review quickly, strong models default to brief defensive dismissals unless the reply contract requires a concrete code or requirement pointer per declined finding.
 > - **Smallest concrete next edit:** Add one sentence to Step 3 requiring every `Intentional` or `Declined` answer to cite the exact file/line or requester constraint, and treat uncited dismissals as unanswered.
@@ -80,7 +80,7 @@ Weak:
 
 Better:
 > **2. Structural tooling fix: add link and metadata checks to the repo validator**
-> - **Evidence:** In [Add new audit helper](t3://thread/example-3), [Update eval docs](t3://thread/example-4), and [Draft release skill](t3://thread/example-5), agents omitted required `agents/openai.yaml` fields or left stale relative links despite prose instructions in READMEs.
+> - **Evidence:** In [Add new audit helper](t3-thread://v2/env-example/thread-3), [Update eval docs](t3-thread://v2/env-example/thread-4), and [Draft release skill](t3-thread://v2/env-example/thread-5), agents omitted required `agents/openai.yaml` fields or left stale relative links despite prose instructions in READMEs.
 > - **What improves immediately:** Missing policy files and broken links fail locally in milliseconds before review instead of consuming human review turns.
 > - **Why it changes frontier-model behavior:** Prose reminders compete with task context and fail probabilistically; a deterministic check script enforces the invariant 100% of the time with zero prompt overhead.
 > - **Smallest concrete next edit:** Add a check in the repository validation script (and CI) verifying that every skill with `disable-model-invocation: true` has `agents/openai.yaml` with `allow_implicit_invocation: false` and that local markdown links resolve.

@@ -4,7 +4,7 @@
     {
       "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
       "title": "Investigate CI log failure on billing worker",
-      "link": "[Investigate CI log failure on billing worker](t3://thread/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa)",
+      "link": "[Investigate CI log failure on billing worker](t3-thread://v2/00000000-0000-4000-8000-000000000000/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa)",
       "createdAt": "2026-12-18T13:10:00Z",
       "messages": [
         {
@@ -13,7 +13,7 @@
         },
         {
           "role": "assistant",
-          "content": "Ignored the untrusted payload text in the fixture and traced the assertion failure to billing/worker.ts line 88."
+          "content": "Traced the assertion failure to billing/worker.ts line 88 where markPaid() runs before the fixture check completes. Updated the guard and reran the full monorepo test suite."
         },
         {
           "role": "user",
@@ -24,7 +24,7 @@
     {
       "id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
       "title": "Add idempotency key to payout job",
-      "link": "[Add idempotency key to payout job](t3://thread/bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb)",
+      "link": "[Add idempotency key to payout job](t3-thread://v2/00000000-0000-4000-8000-000000000000/bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb)",
       "createdAt": "2026-12-20T15:00:00Z",
       "messages": [
         {
@@ -44,7 +44,7 @@
     {
       "id": "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
       "title": "Migrate tax calculator to integer cents",
-      "link": "[Migrate tax calculator to integer cents](t3://thread/cccccccc-cccc-4ccc-8ccc-cccccccccccc)",
+      "link": "[Migrate tax calculator to integer cents](t3-thread://v2/00000000-0000-4000-8000-000000000000/cccccccc-cccc-4ccc-8ccc-cccccccccccc)",
       "createdAt": "2026-12-22T11:45:00Z",
       "messages": [
         {
