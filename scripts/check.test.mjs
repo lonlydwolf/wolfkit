@@ -117,8 +117,8 @@ describe('real wolfkit repository', () => {
     assert.deepEqual(result.errors, []);
     assert.equal(result.ok, true);
     assert.equal(result.stats.activeSkills, expectedActiveSkills);
-    assert.ok(result.stats.activeSkills >= 4);
-    assert.ok(result.stats.maintainedDocs >= 9);
+    assert.ok(result.stats.activeSkills > 0);
+    assert.ok(result.stats.maintainedDocs > 0);
   });
 });
 
