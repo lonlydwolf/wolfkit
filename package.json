@@ -1,0 +1,17 @@
+{
+  "name": "wolfkit",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Standalone agent skills for everyday software engineering work.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "check": "node scripts/check.mjs",
+    "test": "node --test scripts/check.test.mjs"
+  },
+  "devDependencies": {
+    "yaml": "^2.9.1"
+  }
+}

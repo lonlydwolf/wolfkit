@@ -1,0 +1,549 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { describe, it } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import {
+  checkRepo,
+  extractHeadingIds,
+  extractMarkdownLinks,
+  findEmDashes,
+  maskInlineCodeSpans,
+  slugifyHeading,
+} from './check.mjs';
+
+const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+function writeFiles(rootDir, files) {
+  for (const [relPath, content] of Object.entries(files)) {
+    const absPath = path.join(rootDir, relPath);
+    fs.mkdirSync(path.dirname(absPath), { recursive: true });
+    fs.writeFileSync(absPath, content, 'utf8');
+  }
+}
+
+function withFixture(overrides, fn) {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wolfkit-check-'));
+  try {
+    const baseFiles = {
+      'README.md': '# Fixture\n\nSee [alpha](skills/core/alpha/SKILL.md#overview).\n',
+      '.claude-plugin/marketplace.json': JSON.stringify(
+        {
+          name: 'fixture-wolfkit',
+          plugins: [
+            {
+              name: 'wolfkit',
+              source: './skills/core',
+              skills: ['./alpha', './beta'],
+            },
+          ],
+        },
+        null,
+        2,
+      ),
+      'skills/core/alpha/SKILL.md': [
+        '---',
+        'name: alpha',
+        'description: Manual-only fixture skill.',
+        'disable-model-invocation: true',
+        '---',
+        '',
+        '# Alpha',
+        '',
+        '## Overview',
+        '',
+        'Details here.',
+        '',
+      ].join('\n'),
+      'skills/core/alpha/agents/openai.yaml': [
+        'policy:',
+        '  allow_implicit_invocation: false',
+        '',
+      ].join('\n'),
+      'skills/core/beta/SKILL.md': [
+        '---',
+        'name: beta',
+        'description: Model-invocable fixture skill.',
+        '---',
+        '',
+        '# Beta',
+        '',
+        'Details here.',
+        '',
+      ].join('\n'),
+      'skills/archive/README.md': '# Archive\n\nSee [old](old/SKILL.md).\n',
+      'skills/archive/old/SKILL.md': [
+        '---',
+        'name: old',
+        'description: Parked skill — em dash here is ignored because archived.',
+        '---',
+        '',
+        'Archived content.',
+        '',
+      ].join('\n'),
+    };
+
+    writeFiles(tmpDir, baseFiles);
+
+    for (const [relPath, content] of Object.entries(overrides)) {
+      const absPath = path.join(tmpDir, relPath);
+      if (content === null) {
+        fs.rmSync(absPath, { recursive: true, force: true });
+      } else {
+        fs.mkdirSync(path.dirname(absPath), { recursive: true });
+        fs.writeFileSync(absPath, content, 'utf8');
+      }
+    }
+
+    return fn(tmpDir);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+}
+
+describe('real wolfkit repository', () => {
+  it('passes all validator checks cleanly', () => {
+    const result = checkRepo(REPO_ROOT);
+    assert.deepEqual(result.errors, []);
+    assert.equal(result.ok, true);
+    assert.equal(result.stats.activeSkills, 4);
+    assert.ok(result.stats.maintainedDocs >= 9);
+  });
+});
+
+describe('frontmatter validation', () => {
+  it('passes on baseline fixture', () => {
+    withFixture({}, (dir) => {
+      const result = checkRepo(dir);
+      assert.deepEqual(result.errors, []);
+      assert.equal(result.ok, true);
+    });
+  });
+
+  it('rejects duplicate YAML keys in frontmatter', () => {
+    withFixture(
+      {
+        'skills/core/beta/SKILL.md': [
+          '---',
+          'name: beta',
+          'name: beta',
+          'description: Duplicate key.',
+          '---',
+          '',
+          'Body.',
+        ].join('\n'),
+      },
+      (dir) => {
+        const result = checkRepo(dir);
+        assert.equal(result.ok, false);
+        assert.ok(
+          result.errors.some((e) => e.includes('skills/core/beta/SKILL.md') && e.includes('YAML')),
+          `unexpected errors: ${result.errors.join('\n')}`,
+        );
+      },
+    );
+  });
+
+  it('rejects invalid YAML syntax and missing required fields', () => {
+    withFixture(
+      {
+        'skills/core/beta/SKILL.md': [
+          '---',
+          'name: beta',
+          'description: [unclosed',
+          '---',
+          '',
+          'Body.',
+        ].join('\n'),
+      },
+      (dir) => {
+        const result = checkRepo(dir);
+        assert.equal(result.ok, false);
+        assert.ok(result.errors.some((e) => e.includes('invalid YAML')));
+      },
+    );
+
+    withFixture(
+      {
+        'skills/core/beta/SKILL.md': [
+          '---',
+          'name: beta',
+          'description: "   "',
+          '---',
+          '',
+          'Body.',
+        ].join('\n'),
+      },
+      (dir) => {
+        const result = checkRepo(dir);
+        assert.equal(result.ok, false);
+        assert.ok(result.errors.some((e) => e.includes("frontmatter 'description'")));
+      },
+    );
+  });
+
+  it('rejects folder/name mismatch and globally duplicate skill names across collections', () => {
+    withFixture(
+      {
+        'skills/core/beta/SKILL.md': [
+          '---',
+          'name: wrong-name',
+          'description: Mismatched name.',
+          '---',
+          '',
+          'Body.',
+        ].join('\n'),
+      },
+      (dir) => {
+        const result = checkRepo(dir);
+        assert.equal(result.ok, false);
+        assert.ok(result.errors.some((e) => e.includes('must match directory name')));
+      },
+    );
+
+    withFixture(
+      {
+        'skills/incubating/beta/SKILL.md': [
+          '---',
+          'name: beta',
+          'description: Duplicate across collections.',
+          '---',
+          '',
+          'Body.',
+        ].join('\n'),
+        '.claude-plugin/marketplace.json': JSON.stringify(
+          {
+            name: 'fixture-wolfkit',
+            plugins: [
+              { name: 'wolfkit', source: './skills/core', skills: ['./alpha', './beta'] },
+              { name: 'incubating', source: './skills/incubating', skills: ['./beta'] },
+            ],
+          },
+          null,
+          2,
+        ),
+      },
+      (dir) => {
+        const result = checkRepo(dir);
+        assert.equal(result.ok, false);
+        assert.ok(result.errors.some((e) => e.includes("duplicate skill name 'beta'")));
+      },
+    );
+  });
+});
+
+describe('marketplace sync and parent SKILL.md ban', () => {
+  it('rejects unregistered active skills on disk', () => {
+    withFixture(
+      {
+        'skills/core/gamma/SKILL.md': [
+          '---',
+          'name: gamma',
+          'description: Not listed in marketplace.json.',
+          '---',
+          '',
+          'Body.',
+        ].join('\n'),
+      },
+      (dir) => {
+        const result = checkRepo(dir);
+        assert.equal(result.ok, false);
+        assert.ok(
+          result.errors.some((e) =>
+            e.includes('skills/core/gamma: active skill on disk is not registered'),
+          ),
+        );
+      },
+    );
+  });
+
+  it('rejects missing skill listed in marketplace.json', () => {
+    withFixture(
+      {
+        '.claude-plugin/marketplace.json': JSON.stringify(
+          {
+            name: 'fixture-wolfkit',
+            plugins: [
+              {
+                name: 'wolfkit',
+                source: './skills/core',
+                skills: ['./alpha', './beta', './ghost'],
+              },
+            ],
+          },
+          null,
+          2,
+        ),
+      },
+      (dir) => {
+        const result = checkRepo(dir);
+        assert.equal(result.ok, false);
+        assert.ok(result.errors.some((e) => e.includes('./ghost')));
+      },
+    );
+  });
+
+  it('rejects registering skills/archive in marketplace.json', () => {
+    withFixture(
+      {
+        '.claude-plugin/marketplace.json': JSON.stringify(
+          {
+            name: 'fixture-wolfkit',
+            plugins: [
+              { name: 'wolfkit', source: './skills/core', skills: ['./alpha', './beta'] },
+              { name: 'archived', source: './skills/archive', skills: ['./old'] },
+            ],
+          },
+          null,
+          2,
+        ),
+      },
+      (dir) => {
+        const result = checkRepo(dir);
+        assert.equal(result.ok, false);
+        assert.ok(result.errors.some((e) => e.includes('skills/archive')));
+      },
+    );
+  });
+
+  it('forbids parent skills/<collection>/SKILL.md', () => {
+    withFixture(
+      {
+        'skills/core/SKILL.md': '# Parent skill should be forbidden\n',
+      },
+      (dir) => {
+        const result = checkRepo(dir);
+        assert.equal(result.ok, false);
+        assert.ok(
+          result.errors.some((e) => e.includes('skills/core/SKILL.md: parent SKILL.md is forbidden')),
+        );
+      },
+    );
+  });
+});
+
+describe('invocation policy parity', () => {
+  it('fails when disable-model-invocation: true lacks agents/openai.yaml', () => {
+    withFixture(
+      {
+        'skills/core/alpha/agents/openai.yaml': null,
+      },
+      (dir) => {
+        const result = checkRepo(dir);
+        assert.equal(result.ok, false);
+        assert.ok(result.errors.some((e) => e.includes('agents/openai.yaml must exist')));
+      },
+    );
+  });
+
+  it('fails when agents/openai.yaml disables implicit invocation without SKILL.md flag', () => {
+    withFixture(
+      {
+        'skills/core/beta/agents/openai.yaml': 'policy:\n  allow_implicit_invocation: false\n',
+      },
+      (dir) => {
+        const result = checkRepo(dir);
+        assert.equal(result.ok, false);
+        assert.ok(result.errors.some((e) => e.includes("SKILL.md must set 'disable-model-invocation: true'")));
+      },
+    );
+  });
+
+  it('allows clean agents/openai.yaml without allow_implicit_invocation: false on model-invocable skills', () => {
+    withFixture(
+      {
+        'skills/core/beta/agents/openai.yaml': 'interface:\n  display_name: Beta\n',
+      },
+      (dir) => {
+        const result = checkRepo(dir);
+        assert.deepEqual(result.errors, []);
+        assert.equal(result.ok, true);
+      },
+    );
+
+    withFixture(
+      {
+        'skills/core/beta/agents/openai.yaml': 'policy:\n  allow_implicit_invocation: true\n',
+      },
+      (dir) => {
+        const result = checkRepo(dir);
+        assert.deepEqual(result.errors, []);
+        assert.equal(result.ok, true);
+      },
+    );
+  });
+
+  it('rejects non-boolean policy values and duplicate keys in agents/openai.yaml', () => {
+    withFixture(
+      {
+        'skills/core/alpha/agents/openai.yaml': 'policy:\n  allow_implicit_invocation: "false"\n',
+      },
+      (dir) => {
+        const result = checkRepo(dir);
+        assert.equal(result.ok, false);
+        assert.ok(result.errors.some((e) => e.includes('must be a boolean')));
+      },
+    );
+  });
+});
+
+describe('markdown links, inline backtick runs, and heading slug collisions', () => {
+  it('matches exact-length inline backtick runs when masking code spans', () => {
+    const sample = [
+      'Double ticks ignore single ticks: ``see [fake](missing-1.md) with `tick` inside``.',
+      'Double ticks ignore triple ticks: ``see [fake](missing-2.md) with ```three``` inside``.',
+      'Real link between single spans: `a` [real](missing-3.md) `b`.',
+      'Unclosed double ticks do not swallow links: ``unclosed [real](missing-4.md)',
+    ].join('\n');
+
+    const links = extractMarkdownLinks(sample).map((l) => l.target);
+    assert.deepEqual(links, ['missing-3.md', 'missing-4.md']);
+  });
+
+  it('ignores broken links inside exact-length backticks and fenced blocks, catches real ones', () => {
+    withFixture(
+      {
+        'README.md': [
+          '# Fixture',
+          '',
+          'Safe double backtick span: ``[not a link](nope.md) with `tick` and ```ticks``` inside``.',
+          '',
+          '> ```md',
+          '> [inside blockquote fence](also-nope.md)',
+          '> ```',
+          '',
+          'Valid link: [alpha](skills/core/alpha/SKILL.md#overview).',
+          '',
+        ].join('\n'),
+      },
+      (dir) => {
+        const result = checkRepo(dir);
+        assert.deepEqual(result.errors, []);
+        assert.equal(result.ok, true);
+      },
+    );
+
+    withFixture(
+      {
+        'README.md': [
+          '# Fixture',
+          '',
+          'Code then real broken link: ``ok`` [broken](does-not-exist.md).',
+          '',
+        ].join('\n'),
+      },
+      (dir) => {
+        const result = checkRepo(dir);
+        assert.equal(result.ok, false);
+        assert.ok(result.errors.some((e) => e.includes('README.md:3: broken relative link')));
+      },
+    );
+  });
+
+  it('reserves emitted heading IDs to avoid collisions like A / A-1 / A -> a / a-1 / a-2', () => {
+    const doc = ['# A', '', '## A-1', '', '## A', ''].join('\n');
+    assert.deepEqual(extractHeadingIds(doc), ['a', 'a-1', 'a-2']);
+
+    const reversedOrder = ['# A', '', '## A', '', '## A-1', ''].join('\n');
+    assert.deepEqual(extractHeadingIds(reversedOrder), ['a', 'a-1', 'a-1-1']);
+
+    assert.equal(slugifyHeading('1. Using `check.mjs` & `allow_implicit_invocation`'), '1-using-checkmjs--allow_implicit_invocation');
+  });
+
+  it('validates heading anchors against collision-reserved IDs', () => {
+    withFixture(
+      {
+        'README.md': [
+          '# A',
+          '',
+          '## A-1',
+          '',
+          '## A',
+          '',
+          'Valid anchors: [first](#a), [explicit](#a-1), [second A](#a-2).',
+          '',
+        ].join('\n'),
+      },
+      (dir) => {
+        const result = checkRepo(dir);
+        assert.deepEqual(result.errors, []);
+        assert.equal(result.ok, true);
+      },
+    );
+
+    withFixture(
+      {
+        'README.md': [
+          '# A',
+          '',
+          '## A-1',
+          '',
+          '## A',
+          '',
+          'Broken anchor: [missing](#a-3).',
+          '',
+        ].join('\n'),
+      },
+      (dir) => {
+        const result = checkRepo(dir);
+        assert.equal(result.ok, false);
+        assert.ok(result.errors.some((e) => e.includes("broken anchor link '#a-3'")));
+      },
+    );
+  });
+
+  it('preserves line numbers when masking multi-line inline code spans', () => {
+    const masked = maskInlineCodeSpans('line1\n``span\nacross\nlines``\nline5');
+    assert.equal(masked.split('\n').length, 5);
+    assert.equal(masked.split('\n')[4], 'line5');
+  });
+});
+
+describe('em dash checks', () => {
+  it('allows em dashes inside fenced code blocks and rejects them outside', () => {
+    const text = [
+      'Clean line.',
+      '```txt',
+      'Fenced em dash — allowed.',
+      '```',
+      '> ~~~md',
+      '> Blockquote fenced em dash — allowed.',
+      '> ~~~',
+      'Prose em dash — forbidden.',
+    ].join('\n');
+    assert.deepEqual(findEmDashes(text), [8]);
+
+    withFixture(
+      {
+        'README.md': '# Clean\n\n```sh\n# em dash — inside code fence\n```\n',
+      },
+      (dir) => {
+        const result = checkRepo(dir);
+        assert.deepEqual(result.errors, []);
+      },
+    );
+
+    withFixture(
+      {
+        'README.md': '# Clean\n\nForbidden prose em dash — caught.\n',
+      },
+      (dir) => {
+        const result = checkRepo(dir);
+        assert.equal(result.ok, false);
+        assert.ok(result.errors.some((e) => e.includes('README.md:3: em dash')));
+      },
+    );
+
+    withFixture(
+      {
+        'skills/archive/README.md': '# Archive\n\nParked — not allowed in archive README.\n',
+      },
+      (dir) => {
+        const result = checkRepo(dir);
+        assert.equal(result.ok, false);
+        assert.ok(result.errors.some((e) => e.includes('skills/archive/README.md:3: em dash')));
+      },
+    );
+  });
+});
