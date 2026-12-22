@@ -1,6 +1,6 @@
 # Archived skills
 
-Skills stored here are parked or unpromoted. They are intentionally excluded from [.claude-plugin/marketplace.json](../../.claude-plugin/marketplace.json) and `scripts/link-skills.sh`.
+Skills stored here are parked or unpromoted. They are intentionally excluded from [.claude-plugin/marketplace.json](../../.claude-plugin/marketplace.json) and `scripts/link-skills.sh`, and their frontmatter sets `metadata.internal: true` so the skills CLI hides them during installation.
 
 | Skill | Status | Notes |
 |---|---|---|

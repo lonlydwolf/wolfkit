@@ -2,6 +2,8 @@
 name: audit
 description: Audit a repository or part of it and report how it works, what is wrong and what to do about each problem, without changing anything.
 disable-model-invocation: true
+metadata:
+  internal: true
 ---
 
 The user wants to understand a repository and its problems well enough to fix them personally or to tell someone else exactly what to fix. Your product is a report. The user decides what gets fixed, by whom and in what order.

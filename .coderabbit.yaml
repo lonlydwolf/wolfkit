@@ -1,5 +1,10 @@
 language: en-US
 
+tone_instructions: >-
+  Be concise and direct. Focus on skill behavioral clarity, trigger precision,
+  contrast examples, and context cost. Skip frontmatter syntax, marketplace
+  sync, link validity, and em-dash checks already enforced by scripts/check.mjs.
+
 reviews:
   profile: chill
   high_level_summary: true
@@ -7,10 +12,6 @@ reviews:
   auto_review:
     enabled: true
     drafts: false
-  tone_instructions: >-
-    Be concise and direct. Focus on skill behavioral clarity, trigger precision,
-    contrast examples, and context cost. Skip frontmatter syntax, marketplace
-    sync, link validity, and em-dash checks already enforced by scripts/check.mjs.
   path_instructions:
     - path: "skills/**/SKILL.md"
       instructions: >-

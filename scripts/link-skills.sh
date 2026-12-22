@@ -12,6 +12,10 @@ present; never skills/archive/*) into:
                                    physical paths on shared or symlinked
                                    ~/.claude dotfiles layouts)
 
+Any existing symlink pointing into this repository's skills/ tree is treated as
+managed (including dangling links after promotion or archival), and links for
+skills that are no longer active are pruned automatically.
+
 Options:
   --dry-run, -n   Show planned actions without modifying the filesystem
   --unlink        Remove managed symlinks created by this script
@@ -56,6 +60,7 @@ fi
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd -P)"
+REPO_SKILLS_PREFIX="$REPO_ROOT/skills/"
 
 # Resolve the physical path of an existing or not-yet-existing path by walking
 # up to the nearest existing ancestor and calling pwd -P.
@@ -157,12 +162,15 @@ CLAUDE_DIR="$HOME/.claude/skills"
 
 # Collect active skills from skills/core/* and skills/incubating/* (never skills/archive/*).
 declare -a SKILL_DIRS=()
+declare -a SKILL_NAMES=()
 for collection in core incubating; do
   collection_path="$REPO_ROOT/skills/$collection"
   if [[ -d "$collection_path" ]]; then
     for candidate in "$collection_path"/*; do
       if [[ -d "$candidate" && -f "$candidate/SKILL.md" ]]; then
-        SKILL_DIRS+=("$(cd "$candidate" && pwd -P)")
+        phys_dir="$(cd "$candidate" && pwd -P)"
+        SKILL_DIRS+=("$phys_dir")
+        SKILL_NAMES+=("$(basename "$phys_dir")")
       fi
     done
   fi
@@ -172,6 +180,17 @@ if (( ${#SKILL_DIRS[@]} == 0 )); then
   echo "error: no active skills found under $REPO_ROOT/skills/{core,incubating}" >&2
   exit 1
 fi
+
+is_active_skill_name() {
+  local needle="$1"
+  local active
+  for active in "${SKILL_NAMES[@]}"; do
+    if [[ "$active" == "$needle" ]]; then
+      return 0
+    fi
+  done
+  return 1
+}
 
 HAS_ERROR=0
 HAS_SKIP=0
@@ -198,21 +217,43 @@ else
   CLAUDE_TO_AGENTS_REL="$(relpath_dir "$CLAUDE_PHYS" "$AGENTS_PHYS")"
 fi
 
+is_under_repo_skills() {
+  local p="$1"
+  [[ "$p" == "$REPO_SKILLS_PREFIX"* ]]
+}
+
+# A link in ~/.agents/skills/ is managed by this repository if it is a symlink
+# whose raw or resolved target points into $REPO_ROOT/skills/ (including
+# dangling links left behind after a skill moves between collections).
 is_agents_link_ours() {
   local link_path="$1"
-  local expected_src="$2"
   [[ -L "$link_path" ]] || return 1
 
   local raw_target
   raw_target="$(readlink "$link_path")" || return 1
-  if [[ "$raw_target" == "$expected_src" ]]; then
+  if is_under_repo_skills "$raw_target"; then
     return 0
   fi
 
   local resolved=""
-  if resolved="$(resolve_symlink_target "$link_path" 2>/dev/null)" && [[ "$resolved" == "$expected_src" ]]; then
+  if resolved="$(resolve_symlink_target "$link_path" 2>/dev/null)" && is_under_repo_skills "$resolved"; then
     return 0
   fi
+
+  # Also handle relative dangling symlinks whose lexical physical target lands
+  # inside $REPO_ROOT/skills/.
+  if [[ "$raw_target" != /* ]]; then
+    local link_dir_phys
+    link_dir_phys="$(cd "$(dirname "$link_path")" && pwd -P 2>/dev/null || true)"
+    if [[ -n "$link_dir_phys" ]]; then
+      local phys_candidate
+      phys_candidate="$(resolve_physical_path "$link_dir_phys/$raw_target")"
+      if is_under_repo_skills "$phys_candidate"; then
+        return 0
+      fi
+    fi
+  fi
+
   return 1
 }
 
@@ -220,22 +261,99 @@ is_claude_link_ours() {
   local link_path="$1"
   local expected_rel="$2"
   local expected_agents_entry="$3"
-  local expected_src="$4"
   [[ -L "$link_path" ]] || return 1
 
   local raw_target
   raw_target="$(readlink "$link_path")" || return 1
-  if [[ "$raw_target" == "$expected_rel" ]]; then
+  if [[ "$raw_target" == "$expected_rel" ]] || is_under_repo_skills "$raw_target"; then
     return 0
   fi
 
   local resolved=""
   if resolved="$(resolve_symlink_target "$link_path" 2>/dev/null)"; then
-    if [[ "$resolved" == "$expected_src" || "$resolved" == "$expected_agents_entry" ]]; then
+    if is_under_repo_skills "$resolved" || [[ "$resolved" == "$expected_agents_entry" ]]; then
       return 0
     fi
   fi
   return 1
+}
+
+remove_managed_pair() {
+  local name="$1"
+  local action_verb="$2"
+  local past_verb="$3"
+  local agents_link="$AGENTS_DIR/$name"
+  local claude_link="$CLAUDE_DIR/$name"
+  local claude_target="$CLAUDE_TO_AGENTS_REL/$name"
+  local agents_entry_phys="$AGENTS_PHYS/$name"
+
+  local agents_is_conflict=0
+  if [[ -e "$agents_link" || -L "$agents_link" ]]; then
+    if ! is_agents_link_ours "$agents_link"; then
+      agents_is_conflict=1
+    fi
+  fi
+
+  # 1. Remove claude_link first (while agents_link still resolves) when not shared.
+  if (( SHARED_SKILLS_DIR == 0 )); then
+    if [[ -e "$claude_link" || -L "$claude_link" ]]; then
+      if (( agents_is_conflict == 0 )) && is_claude_link_ours "$claude_link" "$claude_target" "$agents_entry_phys"; then
+        if (( DRY_RUN == 1 )); then
+          echo "[dry-run] $action_verb $claude_link"
+        else
+          if ! rm "$claude_link"; then
+            echo "error: failed to $action_verb $claude_link" >&2
+            HAS_ERROR=1
+          else
+            echo "$past_verb $claude_link"
+          fi
+        fi
+      else
+        echo "warn: skipping conflict at $claude_link (not managed by this repository)" >&2
+        HAS_SKIP=1
+      fi
+    fi
+  fi
+
+  # 2. Remove agents_link.
+  if [[ -e "$agents_link" || -L "$agents_link" ]]; then
+    if (( agents_is_conflict == 0 )); then
+      if (( DRY_RUN == 1 )); then
+        echo "[dry-run] $action_verb $agents_link"
+      else
+        if ! rm "$agents_link"; then
+          echo "error: failed to $action_verb $agents_link" >&2
+          HAS_ERROR=1
+        else
+          echo "$past_verb $agents_link"
+        fi
+      fi
+    else
+      echo "warn: skipping conflict at $agents_link (not managed by this repository)" >&2
+      HAS_SKIP=1
+    fi
+  fi
+}
+
+# Prune stale symlinks pointing into this repository's skills/ tree that are no
+# longer active (for example, skills archived or removed).
+prune_stale_managed_links() {
+  local action_verb="$1"
+  local past_verb="$2"
+  [[ -d "$AGENTS_DIR" ]] || return 0
+
+  local entry
+  for entry in "$AGENTS_DIR"/*; do
+    [[ -e "$entry" || -L "$entry" ]] || continue
+    local entry_name
+    entry_name="$(basename "$entry")"
+    if is_active_skill_name "$entry_name"; then
+      continue
+    fi
+    if is_agents_link_ours "$entry"; then
+      remove_managed_pair "$entry_name" "$action_verb" "$past_verb"
+    fi
+  done
 }
 
 for skill_src in "${SKILL_DIRS[@]}"; do
@@ -246,61 +364,14 @@ for skill_src in "${SKILL_DIRS[@]}"; do
   agents_entry_phys="$AGENTS_PHYS/$name"
 
   if (( UNLINK == 1 )); then
-    # Check whether agents_link is ours or absent before unlinking claude_link,
-    # so we do not unlink a claude_link that points to someone else's skill.
-    agents_is_conflict=0
-    if [[ -e "$agents_link" || -L "$agents_link" ]]; then
-      if ! is_agents_link_ours "$agents_link" "$skill_src"; then
-        agents_is_conflict=1
-      fi
-    fi
-
-    # 1. Unlink claude_link first (while agents_link still resolves) when not shared.
-    if (( SHARED_SKILLS_DIR == 0 )); then
-      if [[ -e "$claude_link" || -L "$claude_link" ]]; then
-        if (( agents_is_conflict == 0 )) && is_claude_link_ours "$claude_link" "$claude_target" "$agents_entry_phys" "$skill_src"; then
-          if (( DRY_RUN == 1 )); then
-            echo "[dry-run] unlink $claude_link"
-          else
-            if ! rm "$claude_link"; then
-              echo "error: failed to unlink $claude_link" >&2
-              HAS_ERROR=1
-            else
-              echo "unlinked $claude_link"
-            fi
-          fi
-        else
-          echo "warn: skipping conflict at $claude_link (not managed by this repository)" >&2
-          HAS_SKIP=1
-        fi
-      fi
-    fi
-
-    # 2. Unlink agents_link.
-    if [[ -e "$agents_link" || -L "$agents_link" ]]; then
-      if (( agents_is_conflict == 0 )); then
-        if (( DRY_RUN == 1 )); then
-          echo "[dry-run] unlink $agents_link"
-        else
-          if ! rm "$agents_link"; then
-            echo "error: failed to unlink $agents_link" >&2
-            HAS_ERROR=1
-          else
-            echo "unlinked $agents_link"
-          fi
-        fi
-      else
-        echo "warn: skipping conflict at $agents_link (not managed by this repository)" >&2
-        HAS_SKIP=1
-      fi
-    fi
+    remove_managed_pair "$name" "unlink" "unlinked"
     continue
   fi
 
   # Link mode:
   # 1. Link $HOME/.agents/skills/<name> -> <skill_src>.
   if [[ -e "$agents_link" || -L "$agents_link" ]]; then
-    if ! is_agents_link_ours "$agents_link" "$skill_src"; then
+    if ! is_agents_link_ours "$agents_link"; then
       echo "warn: skipping $name: conflict at $agents_link (existing non-symlink or unrelated symlink)" >&2
       HAS_SKIP=1
       continue
@@ -339,7 +410,7 @@ for skill_src in "${SKILL_DIRS[@]}"; do
   fi
 
   if [[ -e "$claude_link" || -L "$claude_link" ]]; then
-    if ! is_claude_link_ours "$claude_link" "$claude_target" "$agents_entry_phys" "$skill_src"; then
+    if ! is_claude_link_ours "$claude_link" "$claude_target" "$agents_entry_phys"; then
       echo "warn: skipping Claude link for $name: conflict at $claude_link (existing non-symlink or unrelated symlink)" >&2
       HAS_SKIP=1
       continue
@@ -362,6 +433,12 @@ for skill_src in "${SKILL_DIRS[@]}"; do
     echo "linked $claude_link -> $claude_target"
   fi
 done
+
+if (( UNLINK == 1 )); then
+  prune_stale_managed_links "unlink" "unlinked"
+else
+  prune_stale_managed_links "prune" "pruned"
+fi
 
 if (( HAS_ERROR != 0 )); then
   exit 1

@@ -104,14 +104,50 @@ function stripBlockquotePrefix(line) {
   return { depth, content: rest };
 }
 
+function leadingIndentWidth(str) {
+  let width = 0;
+  for (let i = 0; i < str.length; i += 1) {
+    if (str[i] === ' ') {
+      width += 1;
+    } else if (str[i] === '\t') {
+      width += 4 - (width % 4);
+    } else {
+      break;
+    }
+  }
+  return width;
+}
+
+function advanceWidth(startWidth, str) {
+  let width = startWidth;
+  for (let i = 0; i < str.length; i += 1) {
+    if (str[i] === '\t') {
+      width += 4 - (width % 4);
+    } else {
+      width += 1;
+    }
+  }
+  return width;
+}
+
 /**
- * Mask fenced code blocks (including inside blockquotes) with empty lines,
- * preserving exact 1-based line numbers.
+ * Mask fenced code blocks (including inside blockquotes and list containers)
+ * with empty lines, preserving exact 1-based line numbers.
  */
 export function maskFencedCodeBlocks(content) {
   const lines = content.replace(/\r\n/g, '\n').split('\n');
   const out = [];
   let fence = null;
+  const listStack = []; // { blockquoteDepth, contentIndent }
+
+  function currentListIndent(depth) {
+    for (let i = listStack.length - 1; i >= 0; i -= 1) {
+      if (listStack[i].blockquoteDepth === depth) {
+        return listStack[i].contentIndent;
+      }
+    }
+    return 0;
+  }
 
   for (const line of lines) {
     const { depth, content: inner } = stripBlockquotePrefix(line);
@@ -121,9 +157,12 @@ export function maskFencedCodeBlocks(content) {
         fence = null;
       } else {
         if (depth === fence.blockquoteDepth) {
-          const closeMatch = inner.match(/^ {0,3}(`{3,}|~{3,})[ \t]*$/);
+          const closeIndent = leadingIndentWidth(inner);
+          const trimmed = inner.trimStart();
+          const closeMatch = trimmed.match(/^(`{3,}|~{3,})[ \t]*$/);
           if (
             closeMatch &&
+            closeIndent <= fence.maxCloseIndent &&
             closeMatch[1][0] === fence.char &&
             closeMatch[1].length >= fence.length
           ) {
@@ -135,8 +174,48 @@ export function maskFencedCodeBlocks(content) {
       }
     }
 
-    const openMatch = inner.match(/^ {0,3}(`{3,}|~{3,})(.*)$/);
-    if (openMatch) {
+    while (listStack.length > 0 && listStack[listStack.length - 1].blockquoteDepth > depth) {
+      listStack.pop();
+    }
+
+    if (inner.trim().length === 0) {
+      out.push(line);
+      continue;
+    }
+
+    const lineIndent = leadingIndentWidth(inner);
+    while (
+      listStack.length > 0 &&
+      listStack[listStack.length - 1].blockquoteDepth === depth &&
+      lineIndent < listStack[listStack.length - 1].contentIndent
+    ) {
+      listStack.pop();
+    }
+
+    // Consume one or more list markers on this line (e.g. `- ```sh` or `- - ```sh`).
+    let rest = inner;
+    let col = 0;
+    let sawListMarker = false;
+    while (true) {
+      const listMatch = rest.match(/^([ \t]*)([-+*]|\d{1,9}[.)])([ \t]+)(.*)$/);
+      if (!listMatch) break;
+      const markerCol = advanceWidth(col, listMatch[1]);
+      if (markerCol > currentListIndent(depth) + 3) {
+        break;
+      }
+      const nextCol = advanceWidth(markerCol, listMatch[2] + listMatch[3]);
+      listStack.push({ blockquoteDepth: depth, contentIndent: nextCol });
+      col = nextCol;
+      rest = listMatch[4];
+      sawListMarker = true;
+    }
+
+    const fenceIndent = sawListMarker
+      ? leadingIndentWidth(rest)
+      : lineIndent;
+    const maxOpenIndent = sawListMarker ? 3 : currentListIndent(depth) + 3;
+    const openMatch = rest.trimStart().match(/^(`{3,}|~{3,})(.*)$/);
+    if (openMatch && fenceIndent <= maxOpenIndent) {
       const marker = openMatch[1];
       const info = openMatch[2];
       // Per CommonMark, backtick fence info strings cannot contain backticks.
@@ -145,6 +224,7 @@ export function maskFencedCodeBlocks(content) {
           char: marker[0],
           length: marker.length,
           blockquoteDepth: depth,
+          maxCloseIndent: currentListIndent(depth) + 3,
         };
         out.push('');
         continue;
@@ -221,16 +301,17 @@ export function maskInlineCodeSpans(text) {
 }
 
 /**
- * Unwrap exact-length inline code spans while keeping their inner text,
- * used when computing heading slugs.
+ * Extract exact-length inline code spans into placeholders so prose markup
+ * stripping (HTML tags, emphasis, links) never alters literal code-span text.
  */
-function unwrapInlineCodeSpans(text) {
+function extractCodeSpansForSlug(text) {
+  const spans = [];
   let out = '';
   let i = 0;
 
   while (i < text.length) {
     if (text[i] === '\\' && i + 1 < text.length && text[i + 1] === '`') {
-      out += '`';
+      out += '\\`';
       i += 2;
       continue;
     }
@@ -269,7 +350,9 @@ function unwrapInlineCodeSpans(text) {
         ) {
           inner = inner.slice(1, -1);
         }
-        out += inner;
+        const idx = spans.length;
+        spans.push(inner);
+        out += `\uE000${idx}\uE001`;
         i = closeIdx + runLen;
         continue;
       }
@@ -283,15 +366,16 @@ function unwrapInlineCodeSpans(text) {
     i += 1;
   }
 
-  return out;
+  return { text: out, spans };
 }
 
 function stripInlineMarkdownForSlug(rawHeading) {
-  let text = unwrapInlineCodeSpans(rawHeading);
+  const extracted = extractCodeSpansForSlug(rawHeading);
+  let text = extracted.text;
   // Replace images ![alt](dest) and links [label](dest) with visible text.
   text = text.replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1');
   text = text.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1');
-  // Strip HTML tags.
+  // Strip HTML tags in prose (never inside protected code spans).
   text = text.replace(/<[^>]+>/g, '');
   // Strip emphasis and strikethrough markers while preserving intraword underscores.
   text = text.replace(/\*\*([^*]+)\*\*/g, '$1');
@@ -299,9 +383,10 @@ function stripInlineMarkdownForSlug(rawHeading) {
   text = text.replace(/~~([^~]+)~~/g, '$1');
   text = text.replace(/\*([^*]+)\*/g, '$1');
   text = text.replace(/(^|[^\p{L}\p{N}_])_([^_]+)_(?=[^\p{L}\p{N}_]|$)/gu, '$1$2');
-  // Unescape escaped ASCII punctuation.
+  // Unescape escaped ASCII punctuation in prose.
   text = text.replace(/\\([!"#$%&'()*+,\-./:;<=>?@[\\\]^_`{|}~])/g, '$1');
-  return text;
+  // Restore code spans literally.
+  return text.replace(/\uE000(\d+)\uE001/g, (_, idx) => extracted.spans[Number(idx)]);
 }
 
 /**
@@ -696,8 +781,43 @@ export function checkRepo(rootDir) {
         );
       }
 
-      // skills/archive/ is parked and excluded from active skill checks and marketplace sync.
+      // skills/archive/ is excluded from active skill checks and marketplace sync,
+      // but archived skills must set metadata.internal: true so the skills CLI
+      // hides them during `npx skills add`.
       if (collection === 'archive') {
+        const archivedEntries = fs
+          .readdirSync(collectionDir, { withFileTypes: true })
+          .filter((entry) => entry.isDirectory() && !entry.name.startsWith('.'))
+          .map((entry) => entry.name)
+          .sort();
+
+        for (const folder of archivedEntries) {
+          const skillMdPath = path.join(collectionDir, folder, 'SKILL.md');
+          const relSkillMd = `skills/archive/${folder}/SKILL.md`;
+          if (!fs.existsSync(skillMdPath) || !fs.statSync(skillMdPath).isFile()) {
+            continue;
+          }
+          const content = fs.readFileSync(skillMdPath, 'utf8');
+          const fm = extractFrontmatter(content, relSkillMd);
+          if (!fm.ok) {
+            errors.push(...fm.errors);
+            continue;
+          }
+          const parsed = parseStrictYaml(fm.frontmatter, relSkillMd);
+          if (!parsed.ok) {
+            errors.push(...parsed.errors);
+            continue;
+          }
+          if (
+            !isPlainObject(parsed.data) ||
+            !isPlainObject(parsed.data.metadata) ||
+            parsed.data.metadata.internal !== true
+          ) {
+            errors.push(
+              `${relSkillMd}: archived skill must set 'metadata.internal: true' so the skills CLI hides it during installation`,
+            );
+          }
+        }
         continue;
       }
 

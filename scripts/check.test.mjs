@@ -77,6 +77,8 @@ function withFixture(overrides, fn) {
         '---',
         'name: old',
         'description: Parked skill — em dash here is ignored because archived.',
+        'metadata:',
+        '  internal: true',
         '---',
         '',
         'Archived content.',
@@ -104,10 +106,18 @@ function withFixture(overrides, fn) {
 
 describe('real wolfkit repository', () => {
   it('passes all validator checks cleanly', () => {
+    const manifest = JSON.parse(
+      fs.readFileSync(path.join(REPO_ROOT, '.claude-plugin', 'marketplace.json'), 'utf8'),
+    );
+    const expectedActiveSkills = manifest.plugins.reduce(
+      (sum, plugin) => sum + plugin.skills.length,
+      0,
+    );
     const result = checkRepo(REPO_ROOT);
     assert.deepEqual(result.errors, []);
     assert.equal(result.ok, true);
-    assert.equal(result.stats.activeSkills, 4);
+    assert.equal(result.stats.activeSkills, expectedActiveSkills);
+    assert.ok(result.stats.activeSkills >= 4);
     assert.ok(result.stats.maintainedDocs >= 9);
   });
 });
@@ -307,6 +317,32 @@ describe('marketplace sync and parent SKILL.md ban', () => {
     );
   });
 
+  it('requires metadata.internal: true on archived skills so the skills CLI hides them', () => {
+    withFixture(
+      {
+        'skills/archive/old/SKILL.md': [
+          '---',
+          'name: old',
+          'description: Archived skill missing internal flag.',
+          '---',
+          '',
+          'Archived content.',
+        ].join('\n'),
+      },
+      (dir) => {
+        const result = checkRepo(dir);
+        assert.equal(result.ok, false);
+        assert.ok(
+          result.errors.some(
+            (e) =>
+              e.includes('skills/archive/old/SKILL.md') &&
+              e.includes('metadata.internal: true'),
+          ),
+        );
+      },
+    );
+  });
+
   it('forbids parent skills/<collection>/SKILL.md', () => {
     withFixture(
       {
@@ -448,7 +484,13 @@ describe('markdown links, inline backtick runs, and heading slug collisions', ()
     const reversedOrder = ['# A', '', '## A', '', '## A-1', ''].join('\n');
     assert.deepEqual(extractHeadingIds(reversedOrder), ['a', 'a-1', 'a-1-1']);
 
-    assert.equal(slugifyHeading('1. Using `check.mjs` & `allow_implicit_invocation`'), '1-using-checkmjs--allow_implicit_invocation');
+    assert.equal(
+      slugifyHeading('1. Using `check.mjs` & `allow_implicit_invocation`'),
+      '1-using-checkmjs--allow_implicit_invocation',
+    );
+    assert.equal(slugifyHeading('`--model <name>`'), '--model-name');
+    assert.equal(slugifyHeading('`__init__` hook'), '__init__-hook');
+    assert.equal(slugifyHeading('[Using `foo`](bar.md)'), 'using-foo');
   });
 
   it('validates heading anchors against collision-reserved IDs', () => {
@@ -489,6 +531,49 @@ describe('markdown links, inline backtick runs, and heading slug collisions', ()
         const result = checkRepo(dir);
         assert.equal(result.ok, false);
         assert.ok(result.errors.some((e) => e.includes("broken anchor link '#a-3'")));
+      },
+    );
+  });
+
+  it('handles fenced code blocks on list-marker lines and inside nested lists', () => {
+    withFixture(
+      {
+        'README.md': [
+          '# List fences',
+          '',
+          '- ```sh',
+          '  echo "em dash — inside list-marker fence"',
+          '  ```',
+          '',
+          'Prose after list-marker fence — must be caught with [broken](nope.md).',
+          '',
+        ].join('\n'),
+      },
+      (dir) => {
+        const result = checkRepo(dir);
+        assert.equal(result.ok, false);
+        assert.ok(result.errors.some((e) => e.includes('README.md:7: em dash')));
+        assert.ok(result.errors.some((e) => e.includes('README.md:7: broken relative link')));
+      },
+    );
+
+    withFixture(
+      {
+        'README.md': [
+          '# Nested list fences',
+          '',
+          '- outer item',
+          '  - inner item',
+          '    ```sh',
+          '    echo "em dash — inside nested list fence"',
+          '    ```',
+          '',
+        ].join('\n'),
+      },
+      (dir) => {
+        const result = checkRepo(dir);
+        assert.deepEqual(result.errors, []);
+        assert.equal(result.ok, true);
       },
     );
   });
