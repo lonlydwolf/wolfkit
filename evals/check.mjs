@@ -47,22 +47,28 @@ function extractHeadings(markdown) {
   const lines = markdown.split(/\r?\n/);
   let inFence = false;
   let fenceMarker = "";
+  let fenceLen = 0;
 
   for (const line of lines) {
-    const fenceMatch = line.match(/^\s*(`{3,}|~{3,})/);
-    if (fenceMatch) {
-      const marker = fenceMatch[1][0];
-      if (!inFence) {
+    if (!inFence) {
+      const openMatch = line.match(/^\s*(`{3,}|~{3,})/);
+      if (openMatch) {
         inFence = true;
-        fenceMarker = marker;
-      } else if (marker === fenceMarker) {
+        fenceMarker = openMatch[1][0];
+        fenceLen = openMatch[1].length;
+        continue;
+      }
+    } else {
+      const closeMatch = line.match(/^\s*(`{3,}|~{3,})\s*$/);
+      if (
+        closeMatch &&
+        closeMatch[1][0] === fenceMarker &&
+        closeMatch[1].length >= fenceLen
+      ) {
         inFence = false;
         fenceMarker = "";
+        fenceLen = 0;
       }
-      continue;
-    }
-
-    if (inFence) {
       continue;
     }
 
@@ -92,7 +98,12 @@ function resolveInsideDir(baseDir, relPath) {
   const resolvedBase = path.resolve(baseDir);
   const resolvedTarget = path.resolve(resolvedBase, relPath);
   const rel = path.relative(resolvedBase, resolvedTarget);
-  if (rel === "" || rel.startsWith("..") || path.isAbsolute(rel)) {
+  if (
+    rel === "" ||
+    rel === ".." ||
+    rel.startsWith(`..${path.sep}`) ||
+    path.isAbsolute(rel)
+  ) {
     return {
       ok: false,
       reason: `path escapes suite directory: "${relPath}"`,
@@ -111,7 +122,12 @@ function resolveInsideDir(baseDir, relPath) {
   const realBase = fs.realpathSync(resolvedBase);
   const realTarget = fs.realpathSync(resolvedTarget);
   const realRel = path.relative(realBase, realTarget);
-  if (realRel === "" || realRel.startsWith("..") || path.isAbsolute(realRel)) {
+  if (
+    realRel === "" ||
+    realRel === ".." ||
+    realRel.startsWith(`..${path.sep}`) ||
+    path.isAbsolute(realRel)
+  ) {
     return {
       ok: false,
       reason: `symlink escapes suite directory: "${relPath}"`,

@@ -631,4 +631,49 @@ describe('em dash checks', () => {
       },
     );
   });
+
+  it('rejects symlinked archive registrations and rogue marketplace entries outside active collections', () => {
+    withFixture(
+      {
+        'extras/rogue/SKILL.md': 'Plain text without frontmatter.\n',
+        '.claude-plugin/marketplace.json': JSON.stringify(
+          {
+            name: 'fixture-wolfkit',
+            plugins: [
+              { name: 'wolfkit', source: './skills/core', skills: ['./alpha', './beta'] },
+              { name: 'extras', source: './extras', skills: ['./rogue'] },
+            ],
+          },
+          null,
+          2,
+        ),
+      },
+      (dir) => {
+        const result = checkRepo(dir);
+        assert.equal(result.ok, false);
+        assert.ok(
+          result.errors.some((e) =>
+            e.includes('extras/rogue: registered in .claude-plugin/marketplace.json'),
+          ),
+        );
+      },
+    );
+
+    withFixture({}, (dir) => {
+      fs.symlinkSync(
+        '../archive/old',
+        path.join(dir, 'skills', 'core', 'alias'),
+      );
+      const mpPath = path.join(dir, '.claude-plugin', 'marketplace.json');
+      const mp = JSON.parse(fs.readFileSync(mpPath, 'utf8'));
+      mp.plugins[0].skills.push('./alias');
+      fs.writeFileSync(mpPath, JSON.stringify(mp, null, 2));
+
+      const result = checkRepo(dir);
+      assert.equal(result.ok, false);
+      assert.ok(
+        result.errors.some((e) => e.includes('resolves into skills/archive/')),
+      );
+    });
+  });
 });

@@ -165,10 +165,14 @@ declare -a SKILL_DIRS=()
 declare -a SKILL_NAMES=()
 for collection in core incubating; do
   collection_path="$REPO_ROOT/skills/$collection"
-  if [[ -d "$collection_path" ]]; then
+  if [[ -d "$collection_path" && ! -L "$collection_path" ]]; then
+    collection_phys="$(cd "$collection_path" && pwd -P)"
     for candidate in "$collection_path"/*; do
-      if [[ -d "$candidate" && -f "$candidate/SKILL.md" ]]; then
+      if [[ -d "$candidate" && ! -L "$candidate" && -f "$candidate/SKILL.md" ]]; then
         phys_dir="$(cd "$candidate" && pwd -P)"
+        if [[ "$phys_dir" != "$collection_phys/"* ]]; then
+          continue
+        fi
         SKILL_DIRS+=("$phys_dir")
         SKILL_NAMES+=("$(basename "$phys_dir")")
       fi
@@ -340,20 +344,33 @@ remove_managed_pair() {
 prune_stale_managed_links() {
   local action_verb="$1"
   local past_verb="$2"
-  [[ -d "$AGENTS_DIR" ]] || return 0
+  local entry entry_name
 
-  local entry
-  for entry in "$AGENTS_DIR"/*; do
-    [[ -e "$entry" || -L "$entry" ]] || continue
-    local entry_name
-    entry_name="$(basename "$entry")"
-    if is_active_skill_name "$entry_name"; then
-      continue
-    fi
-    if is_agents_link_ours "$entry"; then
-      remove_managed_pair "$entry_name" "$action_verb" "$past_verb"
-    fi
-  done
+  if [[ -d "$AGENTS_DIR" ]]; then
+    for entry in "$AGENTS_DIR"/*; do
+      [[ -e "$entry" || -L "$entry" ]] || continue
+      entry_name="$(basename "$entry")"
+      if is_active_skill_name "$entry_name"; then
+        continue
+      fi
+      if is_agents_link_ours "$entry"; then
+        remove_managed_pair "$entry_name" "$action_verb" "$past_verb"
+      fi
+    done
+  fi
+
+  if (( SHARED_SKILLS_DIR == 0 )) && [[ -d "$CLAUDE_DIR" ]]; then
+    for entry in "$CLAUDE_DIR"/*; do
+      [[ -e "$entry" || -L "$entry" ]] || continue
+      entry_name="$(basename "$entry")"
+      if is_active_skill_name "$entry_name"; then
+        continue
+      fi
+      if is_agents_link_ours "$entry"; then
+        remove_managed_pair "$entry_name" "$action_verb" "$past_verb"
+      fi
+    done
+  fi
 }
 
 for skill_src in "${SKILL_DIRS[@]}"; do

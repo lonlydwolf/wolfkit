@@ -299,3 +299,47 @@ test("CLI exits non-zero when validating a broken evals directory", () => {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });
+
+test("tracks outer code-fence length and allows two-dot fixture filenames inside the suite", () => {
+  const tmpDir = makeTempEvals((_root, suiteDir) => {
+    fs.writeFileSync(
+      path.join(suiteDir, "rubric.md"),
+      [
+        "# Sample rubric",
+        "",
+        "````md",
+        "```",
+        "## Checks",
+        "## Model-family checks",
+        "```",
+        "````",
+      ].join("\n"),
+    );
+  });
+
+  try {
+    const res = validateEvals(tmpDir);
+    assert.equal(res.ok, false);
+    assert.ok(res.errors.some((e) => e.includes('missing required section "## Checks"')));
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+
+  const tmpTwoDot = makeTempEvals((_root, suiteDir) => {
+    fs.writeFileSync(
+      path.join(suiteDir, "fixtures", "..notes.json"),
+      JSON.stringify({ ok: true }),
+    );
+    const scenPath = path.join(suiteDir, "scenarios.json");
+    const scen = JSON.parse(fs.readFileSync(scenPath, "utf8"));
+    scen.scenarios[0].fixtures.push("fixtures/..notes.json");
+    fs.writeFileSync(scenPath, JSON.stringify(scen, null, 2));
+  });
+
+  try {
+    const res = validateEvals(tmpTwoDot);
+    assert.equal(res.ok, true, `Expected two-dot filename inside suite to pass: ${res.errors.join("; ")}`);
+  } finally {
+    fs.rmSync(tmpTwoDot, { recursive: true, force: true });
+  }
+});

@@ -937,7 +937,7 @@ export function checkRepo(rootDir) {
 
           const absSource = path.resolve(absRoot, plugin.source);
           const relSource = toPosix(path.relative(absRoot, absSource));
-          if (relSource.startsWith('..') || path.isAbsolute(relSource)) {
+          if (relSource === '..' || relSource.startsWith('../') || path.isAbsolute(relSource)) {
             errors.push(`${label}: 'source' (${plugin.source}) escapes repository root`);
             continue;
           }
@@ -949,6 +949,26 @@ export function checkRepo(rootDir) {
           }
           if (!fs.existsSync(absSource) || !fs.statSync(absSource).isDirectory()) {
             errors.push(`${label}: 'source' directory (${plugin.source}) does not exist`);
+            continue;
+          }
+          const realRoot = fs.realpathSync(absRoot);
+          const realSource = fs.realpathSync(absSource);
+          const realRelSource = toPosix(path.relative(realRoot, realSource));
+          if (
+            realRelSource === '..' ||
+            realRelSource.startsWith('../') ||
+            path.isAbsolute(realRelSource)
+          ) {
+            errors.push(`${label}: 'source' (${plugin.source}) resolves outside repository root`);
+            continue;
+          }
+          if (
+            realRelSource === 'skills/archive' ||
+            realRelSource.startsWith('skills/archive/')
+          ) {
+            errors.push(
+              `${label}: 'source' (${plugin.source}) resolves into skills/archive/`,
+            );
             continue;
           }
           if (fs.existsSync(path.join(absSource, 'SKILL.md'))) {
@@ -1000,6 +1020,29 @@ export function checkRepo(rootDir) {
               );
               continue;
             }
+            if (fs.existsSync(absSkillDir)) {
+              const realSkillDir = fs.realpathSync(absSkillDir);
+              const realRelSkillDir = toPosix(path.relative(realRoot, realSkillDir));
+              if (
+                realRelSkillDir === '..' ||
+                realRelSkillDir.startsWith('../') ||
+                path.isAbsolute(realRelSkillDir)
+              ) {
+                errors.push(
+                  `${label}: registered skill '${skillEntry}' resolves outside repository root`,
+                );
+                continue;
+              }
+              if (
+                realRelSkillDir === 'skills/archive' ||
+                realRelSkillDir.startsWith('skills/archive/')
+              ) {
+                errors.push(
+                  `${label}: registered skill '${skillEntry}' resolves into skills/archive/`,
+                );
+                continue;
+              }
+            }
             if (manifestSkillPaths.has(relSkillDir)) {
               errors.push(
                 `${label}: skill '${relSkillDir}' is registered more than once in marketplace.json`,
@@ -1020,10 +1063,18 @@ export function checkRepo(rootDir) {
     }
   }
 
+  const activeSkillPathSet = new Set(activeSkills.map((s) => s.relDir));
   for (const skill of activeSkills) {
     if (!manifestSkillPaths.has(skill.relDir)) {
       errors.push(
         `${skill.relDir}: active skill on disk is not registered in ${manifestRel}`,
+      );
+    }
+  }
+  for (const manifestSkillPath of manifestSkillPaths) {
+    if (!activeSkillPathSet.has(manifestSkillPath)) {
+      errors.push(
+        `${manifestSkillPath}: registered in ${manifestRel} but is not an active skill under skills/{core,incubating}`,
       );
     }
   }
