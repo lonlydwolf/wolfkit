@@ -1,0 +1,30 @@
+{
+  "name": "lonlydwolf-wolfkit",
+  "description": "Standalone development skills for repository audits, second-model reviews, pull requests, jj change descriptions and easier-to-scan agent replies.",
+  "owner": {
+    "name": "lonlydwolf",
+    "url": "https://github.com/lonlydwolf"
+  },
+  "plugins": [
+    {
+      "name": "wolfkit",
+      "description": "Independent skills for repository audits, second-model reviews, pull requests, jj change descriptions and easier-to-scan agent replies.",
+      "source": "./skills/in-progress",
+      "category": "development",
+      "tags": [
+        "wolfkit",
+        "audit",
+        "code-review",
+        "pull-requests",
+        "jj"
+      ],
+      "skills": [
+        "./audit",
+        "./request-review",
+        "./file-pr",
+        "./jj-commit-message",
+        "./at-a-glance"
+      ]
+    }
+  ]
+}
