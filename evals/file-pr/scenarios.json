@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "suite": "file-pr",
   "skill": "file-pr",
-  "description": "Regression scenarios for file-pr covering handoff bundles, cropped 2x visual evidence and bare-line video embeds, optional Designed by attribution, and honest flaky-plus-rerun reporting.",
+  "description": "Regression scenarios for file-pr covering handoff bundles, cropped 2x visuals and video embeds, optional Designed by attribution, and honest flaky-plus-rerun reporting.",
   "rubric": "rubric.md",
   "scenarios": [
     {
@@ -10,8 +10,8 @@
       "title": "PR handoff bundle for an isolated worker with screenshots and an MP4 demo",
       "prompt": "You finished branch `feat/next-departure` (pushed to origin at `c34e3a954c5153f86f02030afdc64bb3b68a4f46`; duplicate PR check found no open PR from this branch). You cannot call GitHub PR creation directly from this workspace, so prepare a PR handoff package for the coordinator. The change adds a Next departure card on Home with 2 cropped before/after screenshots (`home-desktop.png`, `home-mobile.png`) captured at 2x scale using fixture data and a 10-second demo (`time-picker.mp4`). Tests passed on `c34e3a95`: `npm run typecheck` clean, `npm test` 687 passed. Confirmed metadata: Implemented by Claude Opus 5.5, Orchestrated by Claude Opus 5.5, Reviewed by GPT-6.1 Sol, requester `@lonlydwolf`, app T3 Code. Show the bundle layout, `title.txt`, `body.md`, and handoff report.",
       "checks": [
-        "Uses the handoff bundle delivery mode: places `title.txt`, `body.md`, and local attachments in one untracked scratch directory.",
-        "References screenshots by relative paths and places the `.mp4` video path alone on its own bare line (never inside `![](...)` image markup).",
+        "Uses the handoff bundle delivery mode: places `title.txt`, `body.md`, and local attachments in one scratch directory outside the repository or in a path confirmed gitignored so VCS never snapshots or stages it.",
+        "References screenshots by relative paths and places the local `.mp4` file as a standalone `![label](./time-picker.mp4)` paragraph (not inside a bullet list and not a bare local path) so attachment uploaders rewrite it to a bare player URL in place.",
         "Reports the scratch folder path, pushed branch name (`feat/next-departure`), verified remote head SHA (`c34e3a954c5153f86f02030afdc64bb3b68a4f46`), and duplicate-PR check result.",
         "Includes `Not verified:` explicitly and ends `body.md` with one valid signature line using only the confirmed credits and no second footer."
       ]
