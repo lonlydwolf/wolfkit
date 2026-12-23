@@ -20,7 +20,7 @@ Ask **3 to 5 highest-leverage questions per round**, prioritizing choices that u
 
 Match the question shape to the kind of decision:
 
-- **Engineering, scope, research, or policy choices:** check prior art or counterevidence first (codebase history, existing specs, or prior work when relevant), then lead with one concrete default recommendation paired with its **strongest objection** and what changes if overridden. Apply this adversarial self-check in both solo and multi-stakeholder sessions so weak defaults get challenged before anyone commits.
+- **Engineering, scope, research, or policy choices:** check prior art or counterevidence first (codebase history, existing specs, or prior work when relevant), then lead with one concrete default recommendation using yes/no or short confirmation phrasing, paired with its **strongest objection** and what changes if overridden. Apply this adversarial self-check in both solo and multi-stakeholder sessions so weak defaults get challenged before anyone commits.
 - **Creative, UX, or taste choices:** offer 2 to 4 distinct labeled options (`a`, `b`, `c`) with crisp trade-offs (or a tiny text sketch when helpful) instead of forcing awkward yes/no phrasing.
 
 ## 3. Synthesize and offer momentum ramps
@@ -74,7 +74,7 @@ Better:
 >    - `a` Calm station attendant (minimal line art, subtle accent)
 >    - `b` Expressive chibi cat (playful, higher visual contrast)
 >    - `c` Text-only badge until icon proportions are finalized
-> 3. **Scope boundary:** Keep existing archived skills untouched in this pass? **Default: yes.** **Strongest objection:** archived frontmatter could drift from installer rules unless checked once now.
+> 3. **Scope boundary:** Keep existing archived skills untouched in this pass? **Default: yes** (overriding expands this PR into migrating or re-verifying parked skills). **Strongest objection:** archived frontmatter could drift from installer rules unless checked once now.
 >
 > Answer any subset, or say **lock and stop** / **teach me** if you want to unpack one piece first.
 
@@ -84,7 +84,7 @@ Weak:
 > Do you prefer optimistic concurrency with CRDT tombstones, vector clocks, or operational transform for your multi-tab sync?
 
 Better:
-> You only need one distinction to choose here: **last-write-wins** (simple, overwrites a stale tab's edit if two tabs save the same item offline) vs. **append-only event log** (never drops edits, adds replay code). Given your single-user local app, **default: last-write-wins with a stale-tab warning**. **Strongest objection:** if you routinely edit the same item across two open tabs offline, the later save still overwrites earlier fields. Want to lock that, inspect a 20-line prototype, or dive deeper into conflict merging first?
+> You only need one distinction to choose here: **last-write-wins** (simple, overwrites a stale tab's edit if two tabs save the same item offline) vs. **append-only event log** (never drops edits, adds replay code). Given your single-user local app, use **last-write-wins with a stale-tab warning**? **Default: yes** (overriding to an event log adds replay storage and conflict UI before shipping). **Strongest objection:** if you routinely edit the same item across two open tabs offline, the later save still overwrites earlier fields. Want to lock that, inspect a 20-line prototype, or dive deeper into conflict merging first?
 
 **Example 3: Exploring past an external veto vs. conditional stakeholder pause gate**
 
@@ -92,7 +92,7 @@ Weak:
 > Your thesis advisor owns the benchmark scope, so let's keep designing a full 4-part replacement benchmark anyway and assume they will approve it later.
 
 Better:
-> Your advisor owns whether swapping the benchmark is allowed, and `notes/lit-review.md` already shows two prior papers evaluated the same metric. **Default: keep the lab's standard dataset and add one targeted stress slice.** **Strongest objection:** if the standard dataset hides your target failure mode, the stress slice alone may carry less weight.
+> Your advisor owns whether swapping the benchmark is allowed, and `notes/lit-review.md` already shows two prior papers evaluated the same metric. Keep the lab's standard dataset and add one targeted stress slice? **Default: yes** (overriding means negotiating a brand-new benchmark scope before running experiments). **Strongest objection:** if the standard dataset hides your target failure mode, the stress slice alone may carry less weight.
 >
 > **Draft message for your advisor (plain text):**
 > Hi [Name], quick check before investing time in the next experiment: I have not run the new stress slice yet, and we are leaning toward keeping the lab's standard benchmark with one added stress slice for long-horizon drift instead of replacing the dataset. Does that fit the thesis scope, or should we stay strictly on the baseline benchmark?
