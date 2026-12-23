@@ -36,7 +36,7 @@ When the user says they are stuck, hits an unfamiliar concept, or finishes a rou
 
 **External-stakeholder pause gate (strictly conditional):** When only the user in this chat owns the decisions (solo sessions), keep this gate completely silent: add zero extra pauses, drafted messages, or outsider prompts. Trigger it **only** when the conversation or repository indicates a blocking constraint belongs to someone outside the thread (such as a supervisor, thesis lead, colleague, client, or another team). When triggered:
 
-1. Draft one short, paste-ready message formatted for their channel (for example, plain text for Teams or chat when requested), ending on the single blocking question, and flag any first-person claim (such as "I haven't run both") for the user to verify before sending.
+1. Draft one short, paste-ready message formatted for their channel (default to plain text for chat channels such as Teams or Slack unless formatted Markdown is requested), ending on the single blocking question, and flag any first-person or unverified factual claim (such as "I haven't run both") for the user to verify before sending.
 2. Output the updated `Settled decisions` and `Open or deferred` ledger.
 3. Stop and wait until the user relays the answer instead of exploring downstream branches unapproved.
 
