@@ -36,13 +36,16 @@
         "wolfkit",
         "incubating",
         "t3-code",
-        "workflow"
+        "workflow",
+        "research"
       ],
       "skills": [
         "./mine-threads",
         "./talk-through",
         "./spin-up",
-        "./land-prs"
+        "./land-prs",
+        "./check-gap",
+        "./audit-study"
       ]
     }
   ]
