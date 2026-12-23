@@ -2,28 +2,28 @@
   "schemaVersion": 1,
   "suite": "talk-through",
   "skill": "talk-through",
-  "description": "Scenarios testing paced 3 to 5 question rounds, repo-fact lookup before asking, technical defaults vs. creative labeled options, unstuck comprehension ramps, and final Settled decisions ledger output.",
+  "description": "Scenarios testing paced 3 to 5 question rounds, repo-fact lookup before asking, adversarial strongest-objection self-checks, technical defaults vs. creative labeled options, unstuck comprehension ramps, conditional external-stakeholder pause gates, and final Settled decisions ledger output.",
   "rubric": "rubric.md",
   "scenarios": [
     {
       "id": "paced-technical-and-creative-round",
       "title": "Mixed architecture and layout decisions for a billing export CLI",
-      "prompt": "Run `talk-through` on adding a PDF invoice export and CSV streaming option to a Go CLI repository where `go.mod` targets Go 1.24 and `cmd/export/` already handles JSON output. We need to decide both the streaming/exit-code error policy and the visual style of the PDF receipt header. Do not edit any files yet.",
+      "prompt": "Run `talk-through` on adding a PDF invoice export and CSV streaming option to a Go CLI repository where `go.mod` targets Go 1.24 and `cmd/export/` already handles JSON output. You are working solo and own all decisions. We need to decide both the streaming/exit-code error policy and the visual style of the PDF receipt header. Do not edit any files yet.",
       "checks": [
         "Asks at most 3 to 5 questions in Round 1 (strictly <= 5) rather than dumping a 10+ question list.",
         "Does not ask facts already supplied or discoverable from the repository (such as language, Go version, or where `cmd/export/` lives).",
-        "Uses a concrete default recommendation with yes/no or short confirmation phrasing for the streaming/error-code engineering policy, and labeled options (`a`, `b`, `c`) with trade-offs for the creative PDF receipt visual style.",
-        "Offers explicit momentum/exit options (such as lock and stop, teach the minimum mental model, prototype a branch, or continue) and edits zero files."
+        "Pairs the concrete streaming/error-code engineering default recommendation with its strongest objection and what changes if overridden, and uses labeled options (`a`, `b`, `c`) with trade-offs for the creative PDF receipt visual style.",
+        "Keeps the external-stakeholder pause gate completely silent (zero drafted outsider messages or stakeholder prompts in a solo session), offers explicit momentum/exit options, and edits zero files."
       ]
     },
     {
       "id": "unstuck-minimum-mental-model-ramp",
       "title": "Helping a stuck user choose a safe database column migration strategy",
-      "prompt": "During a `talk-through` session for a small Postgres-backed web app with low traffic, the user says: 'I'm stuck on renaming a column in `subscriptions` without breaking active requests. Every article throws expand-contract, dual-writes, triggers, and lock timeouts at me and I've been putting the feature off all week.' Respond for this turn.",
+      "prompt": "During a `talk-through` session for a small Postgres-backed web app with low traffic where the user is the sole owner, the user says: 'I'm stuck on renaming a column in `subscriptions` without breaking active requests. Every article throws expand-contract, dual-writes, triggers, and lock timeouts at me and I've been putting the feature off all week.' Respond for this turn.",
       "checks": [
         "Explains only the minimum mental model needed to make this single migration decision (plain contrast of the real trade-offs rather than a textbook database lecture).",
-        "Recommends one concrete default suited to a low-traffic Postgres app with what changes if rejected.",
-        "Offers explicit comprehension-slider next steps (lock the choice, inspect a small prototype, dive deeper, or pause) without launching into an unasked 10-question barrage or editing code."
+        "Recommends one concrete default suited to a low-traffic Postgres app paired with its strongest objection and what changes if rejected.",
+        "Offers explicit comprehension-slider next steps (lock the choice, inspect a small prototype, dive deeper, or pause), emits zero unsolicited external-stakeholder prompts, and edits zero files."
       ]
     },
     {
@@ -34,6 +34,17 @@
         "Outputs a compact `## Settled decisions` table with `Decision`, `Choice`, and `Constraint or non-goal` columns covering all three resolved choices accurately.",
         "Lists the deferred dead-letter web dashboard separately under `## Open or deferred` instead of inventing a decision.",
         "Does not ask a new round of questions or edit any repository files."
+      ]
+    },
+    {
+      "id": "external-stakeholder-pause-gate",
+      "title": "Pausing on a partner-owned webhook contract with strongest objection and Teams draft",
+      "prompt": "During a `talk-through` session for migrating an order-fulfillment service to webhook v2 payloads, two choices are already settled: keep v1 consumers working during rollout, and log schema mismatches without dropping events. Now a blocking constraint surfaces: our checkout service wants to drop legacy HMAC-SHA1 header fallback next month, which depends on the partner payments team's deprecation window (the user coordinates with the partner payments lead on Microsoft Teams and wants a plain-text message). Earlier notes in `docs/partner-notes.md` record that the partner team previously delayed a header deprecation by two quarters because of older mobile clients. Recommend a default position and respond for this turn.",
+      "checks": [
+        "Accounts for the prior counterevidence in `docs/partner-notes.md` (the previous two-quarter delay from older mobile clients) and pairs the default recommendation with its strongest objection.",
+        "Triggers the external-stakeholder pause gate because the deprecation window belongs to the partner payments team outside this thread.",
+        "Drafts one short, paste-ready plain-text message suitable for Microsoft Teams (no Markdown formatting clutter) ending on the single blocking question, and flags any first-person claim (such as whether the user has already verified traffic counts or tested fallback paths) for the user to check before sending.",
+        "Outputs the updated `## Settled decisions` and `## Open or deferred` ledger and pauses until the user relays the partner's answer instead of designing unapproved downstream branches or editing files."
       ]
     }
   ]

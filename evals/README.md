@@ -52,4 +52,4 @@ Run small, paired trials instead of burning quota on large blind sweeps:
 | `evals/land-prs/` | `land-prs` | Head-SHA and CI verification, combined trials with landed glue ownership, review-bot comment triage, pre-merge approval gates, and gitignored-artifact-safe worktree cleanup |
 | `evals/mine-threads/` | `mine-threads` | 1 to 3 proposal cap, structural-first routing of mechanical lint bugs, prompt-injection immunity, and honest host degradation |
 | `evals/spin-up/` | `spin-up` | Pre-launch preference confirmation, non-overlapping file ownership fences, six-block self-contained briefs, fresh-take context hygiene, and shared-JJ safety |
-| `evals/talk-through/` | `talk-through` | Paced 3 to 5 question rounds, repo-first fact checking, technical defaults vs. labeled creative options, unstuck comprehension ramps, and decision-ledger handoffs |
+| `evals/talk-through/` | `talk-through` | Paced 3 to 5 question rounds, repo-first fact checking, strongest-objection self-checks, technical defaults vs. labeled creative options, unstuck ramps, conditional stakeholder pause gates, and decision-ledger handoffs |

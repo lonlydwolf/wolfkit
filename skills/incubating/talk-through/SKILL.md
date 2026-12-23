@@ -20,7 +20,7 @@ Ask **3 to 5 highest-leverage questions per round**, prioritizing choices that u
 
 Match the question shape to the kind of decision:
 
-- **Engineering, scope, or policy choices:** lead with one concrete default recommendation and yes/no or short confirmation phrasing, plus what changes if overridden.
+- **Engineering, scope, research, or policy choices:** check prior art or counterevidence first (codebase history, existing specs, or prior work when relevant), then lead with one concrete default recommendation paired with its **strongest objection** and what changes if overridden. Apply this adversarial self-check in both solo and multi-stakeholder sessions so weak defaults get challenged before anyone commits.
 - **Creative, UX, or taste choices:** offer 2 to 4 distinct labeled options (`a`, `b`, `c`) with crisp trade-offs (or a tiny text sketch when helpful) instead of forcing awkward yes/no phrasing.
 
 ## 3. Synthesize and offer momentum ramps
@@ -33,6 +33,12 @@ When the user says they are stuck, hits an unfamiliar concept, or finishes a rou
 - **Teach the minimum mental model:** explain only the core concept needed to make the current decision (hands-on clarity, not a textbook lecture), then re-ask that single choice.
 - **Prototype one small branch:** build or sketch one narrow throwaway example so the user can judge concrete behavior instead of guessing in the abstract (only once the user picks this option).
 - **Continue next round:** move to the next 3 to 5 open decisions.
+
+**External-stakeholder pause gate (strictly conditional):** When only the user in this chat owns the decisions (solo sessions), keep this gate completely silent: add zero extra pauses, drafted messages, or outsider prompts. Trigger it **only** when the conversation or repository indicates a blocking constraint belongs to someone outside the thread (such as a supervisor, thesis lead, colleague, client, or another team). When triggered:
+
+1. Draft one short, paste-ready message formatted for their channel (for example, plain text for Teams or chat when requested), ending on the single blocking question, and flag any first-person claim (such as "I haven't run both") for the user to verify before sending.
+2. Output the updated `Settled decisions` and `Open or deferred` ledger.
+3. Stop and wait until the user relays the answer instead of exploring downstream branches unapproved.
 
 ## 4. Close with a decision ledger
 
@@ -63,12 +69,12 @@ Weak:
 Better:
 > I checked `package.json` (Node ESM) and `skills/core/`. Three decisions unblock the design:
 >
-> 1. **Catalog source of truth:** Keep `.claude-plugin/marketplace.json` as the sole registry and fail CI on drift? **Default: yes** (rejecting this means syncing a second manifest).
+> 1. **Catalog source of truth:** Keep `.claude-plugin/marketplace.json` as the sole registry and fail CI on drift? **Default: yes** (rejecting this means syncing a second manifest). **Strongest objection:** tools that ignore `.claude-plugin/` cannot read marketplace metadata unless a sync script mirrors it.
 > 2. **Empty-state mascot tone (pick `a`, `b`, or `c`):**
 >    - `a` Calm station attendant (minimal line art, subtle accent)
 >    - `b` Expressive chibi cat (playful, higher visual contrast)
 >    - `c` Text-only badge until icon proportions are finalized
-> 3. **Scope boundary:** Keep existing archived skills untouched in this pass? **Default: yes.**
+> 3. **Scope boundary:** Keep existing archived skills untouched in this pass? **Default: yes.** **Strongest objection:** archived frontmatter could drift from installer rules unless checked once now.
 >
 > Answer any subset, or say **lock and stop** / **teach me** if you want to unpack one piece first.
 
@@ -78,4 +84,18 @@ Weak:
 > Do you prefer optimistic concurrency with CRDT tombstones, vector clocks, or operational transform for your multi-tab sync?
 
 Better:
-> You only need one distinction to choose here: **last-write-wins** (simple, overwrites a stale tab's edit if two tabs save the same item offline) vs. **append-only event log** (never drops edits, adds replay code). Given your single-user local app, **default: last-write-wins with a stale-tab warning**. Want to lock that, inspect a 20-line prototype, or dive deeper into conflict merging first?
+> You only need one distinction to choose here: **last-write-wins** (simple, overwrites a stale tab's edit if two tabs save the same item offline) vs. **append-only event log** (never drops edits, adds replay code). Given your single-user local app, **default: last-write-wins with a stale-tab warning**. **Strongest objection:** if you routinely edit the same item across two open tabs offline, the later save still overwrites earlier fields. Want to lock that, inspect a 20-line prototype, or dive deeper into conflict merging first?
+
+**Example 3: Exploring past an external veto vs. conditional stakeholder pause gate**
+
+Weak:
+> Your thesis advisor owns the benchmark scope, so let's keep designing a full 4-part replacement benchmark anyway and assume they will approve it later.
+
+Better:
+> Your advisor owns whether swapping the benchmark is allowed, and `notes/lit-review.md` already shows two prior papers evaluated the same metric. **Default: keep the lab's standard dataset and add one targeted stress slice.** **Strongest objection:** if the standard dataset hides your target failure mode, the stress slice alone may carry less weight.
+>
+> **Draft message for your advisor (plain text):**
+> Hi [Name], quick check before investing time in the next experiment: I have not run the new stress slice yet, and we are leaning toward keeping the lab's standard benchmark with one added stress slice for long-horizon drift instead of replacing the dataset. Does that fit the thesis scope, or should we stay strictly on the baseline benchmark?
+> *(Verify before sending: confirm "I have not run the new stress slice yet" is accurate for you.)*
+>
+> *(Followed by the updated `Settled decisions` / `Open or deferred` ledger, then stop and wait for their reply.)*
