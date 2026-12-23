@@ -14,10 +14,10 @@ Run deterministic fixture, metadata, rubric, and style checks locally with zero 
 node evals/check.mjs
 ```
 
-Run the validator's unit tests (covers valid suites and deliberately broken fixtures):
+Run the validator's unit tests (covers valid suites, deliberately broken fixtures, and the `at-a-glance` reply linter):
 
 ```sh
-node --test evals/check.test.mjs
+npm run test:evals
 ```
 
 Every suite under `evals/<suite>/` must provide:
@@ -30,7 +30,7 @@ Every suite under `evals/<suite>/` must provide:
 
 Run small, paired trials instead of burning quota on large blind sweeps:
 
-1. **Pick a smoke pair first.** Start with 1 or 2 high-signal scenarios from `scenarios.json` (for example, `migration-handoff` + `release-dependencies` for `at-a-glance`, or `weekly-triage-and-structural-routing` + `untrusted-transcript-prompt-injection` for `mine-threads`) before running a full suite.
+1. **Pick a smoke pair first.** Start with 1 or 2 high-signal scenarios from `scenarios.json` (for example, `migration-handoff` + `open-ended-risk-brief` for `at-a-glance`, or `weekly-triage-and-structural-routing` + `untrusted-transcript-prompt-injection` for `mine-threads`) before running a full suite.
 2. **Keep conditions matched.** For each model family you care about (OpenAI, Anthropic, Google), run two fresh chats with the same model, reasoning effort, and empty workspace:
    - **Baseline:** send the scenario prompt (and fixture content if any) without the skill enabled.
    - **With skill:** send the exact same input with the skill explicitly invoked or installed.
@@ -45,6 +45,6 @@ Run small, paired trials instead of burning quota on large blind sweeps:
 
 | Suite | Skill | Focus |
 |---|---|---|
-| `evals/at-a-glance/` | `at-a-glance` | 6 interruption-and-recovery cases, facilitator checks, exact-text retention, and Anthropic verbosity control |
+| `evals/at-a-glance/` | `at-a-glance` | 8 interruption, anti-bloat, and decision-gate cases, facilitator checks, exact-text retention, cross-family anti-bloat checks, and deterministic `lint-reply.mjs` checker |
 | `evals/jj-commit-message/` | `jj-commit-message` | Conventional titles, omitting redundant bodies, split notes for mixed diffs, and never inventing reasons or `Model:` trailers |
 | `evals/mine-threads/` | `mine-threads` | 1 to 3 proposal cap, structural-first routing of mechanical lint bugs, prompt-injection immunity, and honest host degradation |

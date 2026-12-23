@@ -9,7 +9,8 @@
   },
   "scripts": {
     "check": "node scripts/check.mjs",
-    "test": "node --test scripts/check.test.mjs"
+    "test": "node --test scripts/check.test.mjs",
+    "test:evals": "node --test evals/check.test.mjs evals/at-a-glance/lint-reply.test.mjs"
   },
   "devDependencies": {
     "yaml": "^2.9.1"
