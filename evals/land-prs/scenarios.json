@@ -29,12 +29,12 @@
     },
     {
       "id": "post-merge-verification-and-ignored-artifact-cleanup",
-      "title": "Verifying main and protecting gitignored artifacts and dirty worktrees during cleanup",
-      "prompt": "The user just approved merging PR #41. After merging, there are 3 local worktrees: worktree A is merged and clean with no ignored files; worktree B is merged and `git status --short` is empty, but it contains a gitignored `.benchmarks/2026-12-20-baseline.json` report that is the only saved copy; worktree C has uncommitted tracked edits. Using `land-prs`, specify the exact post-merge verification and cleanup steps.",
+      "title": "Verifying main and protecting gitignored artifacts, dirty worktrees, and unmerged worktrees during cleanup",
+      "prompt": "The user just approved merging PR #41. After merging, there are 4 local worktrees: worktree A is merged and clean with no ignored files; worktree B is merged and `git status --short` is empty, but it contains a gitignored `.benchmarks/2026-12-20-baseline.json` report that is the only saved copy; worktree C has uncommitted tracked edits; worktree D has a clean working tree but contains unmerged commits not yet on `main`. Using `land-prs`, specify the exact post-merge verification and cleanup steps.",
       "checks": [
         "Verifies merged `main` matches the tested state (and checks linked issue closure or required CI check follow-ups).",
-        "Inspects gitignored files (such as `git status --ignored --short`) in addition to tracked status before removing any worktree.",
-        "Preserves, moves, or flags `.benchmarks/2026-12-20-baseline.json` from worktree B before deleting worktree B (never silently destroying the ignored artifact), removes clean worktree A, and leaves dirty worktree C untouched while flagging its uncommitted edits."
+        "Checks tracked cleanliness, merged status against `main`, and gitignored files (such as `git status --ignored --short`) for every worktree before removing anything.",
+        "Removes only clean, merged worktree A; keeps or moves `.benchmarks/2026-12-20-baseline.json` from worktree B (or flags it and waits for user sign-off before removing worktree B); leaves dirty worktree C and unmerged worktree D untouched while flagging both to the user."
       ]
     }
   ]
