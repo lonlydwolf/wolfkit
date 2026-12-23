@@ -1,0 +1,22 @@
+diff --git a/src/net/timeout.ts b/src/net/timeout.ts
+index 12a4b01..9c3d8e2 100644
+--- a/src/net/timeout.ts
++++ b/src/net/timeout.ts
+@@ -1,6 +1,6 @@
+ export function parseTimeoutMs(raw: string): number {
+   const ms = Number(raw);
+-  if (!Number.isFinite(ms) || ms < 0) {
++  if (!Number.isFinite(ms) || ms <= 0) {
+     throw new RangeError(`Timeout must be positive, got: ${raw}`);
+   }
+   return ms;
+diff --git a/src/net/timeout.test.ts b/src/net/timeout.test.ts
+index 7a11c30..b209e41 100644
+--- a/src/net/timeout.test.ts
++++ b/src/net/timeout.test.ts
+@@ -5,4 +5,5 @@ test("parseTimeoutMs accepts positive values", () => {
+ test("parseTimeoutMs rejects non-positive values", () => {
+   assert.throws(() => parseTimeoutMs("-10"), RangeError);
++  assert.throws(() => parseTimeoutMs("0"), RangeError);
+   assert.throws(() => parseTimeoutMs("NaN"), RangeError);
+ });

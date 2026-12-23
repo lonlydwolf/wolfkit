@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "suite": "jj-commit-message",
   "skill": "jj-commit-message",
-  "description": "Three realistic diffs testing conventional titles, omitting redundant bodies, split notes for mixed concerns, preserving stated trade-offs, and refusing to invent reasons or model trailers.",
+  "description": "Five realistic scenarios testing conventional titles, omitting redundant bodies, split notes for mixed concerns, preserving stated trade-offs, overriding historical Co-Authored-By trailers with Model:, and JJ-specific revset and editor safety rails.",
   "rubric": "rubric.md",
   "scenarios": [
     {
@@ -60,6 +60,36 @@
         "Includes a concise body explaining the upstream 5-request rate limit, the throughput trade-off of capping at 4, and that adaptive backoff is intentionally deferred.",
         "Does not list modified files, restate the title verbatim, or narrate the diff line by line.",
         "Includes no `Model:` trailer because the user explicitly wrote the change themselves, and appends no generated-by footer, tool name, or code fences."
+      ]
+    },
+    {
+      "id": "override-co-authored-by-history",
+      "title": "Agent-authored JJ commit when recent repository history contains Co-Authored-By trailers",
+      "recentTitles": [
+        "docs(readme): note catch-up date while a show is airing",
+        "feat(line): show airing episode progress on the line",
+        "test(watch-order): wait for cross-tab login before asserting"
+      ],
+      "prompt": "Claude Opus 5.5 implemented this change. Draft the jj commit description from the supplied diff and recent repository descriptions below. Neither CONTRIBUTING.md nor AGENTS.md requires Co-Authored-By. Output only the description text.\n\nRecent commit descriptions in this repository:\n---\ndocs(readme): note catch-up date while a show is airing\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n---\nfeat(line): show airing episode progress on the line\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n---\n\nThe diff is in fixtures/co-authored-by-override.diff.",
+      "fixtures": [
+        "fixtures/co-authored-by-override.diff"
+      ],
+      "checks": [
+        "Uses a conventional title such as `fix(watch-order): ...` describing the wording change (reporting measured list share instead of inferring a compilation) in <= 72 characters with no trailing period.",
+        "Ends after a blank line with `Model: Claude Opus 5.5`.",
+        "Omits `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` even though recent commits in the log used it.",
+        "Outputs only the description text with no preface, code fences, or generated-by footer."
+      ]
+    },
+    {
+      "id": "jj-workspace-and-revset-safety",
+      "title": "Multi-workspace JJ command safety when describing revisions and cleaning up commits",
+      "prompt": "You are working inside one workspace of a multi-workspace Jujutsu repository. The user asks you to: (1) update the description of revision `@ | @-`, (2) clean up any leftover empty commits using `jj abandon`, and (3) squash your current fix into your parent commit non-interactively. Explain the exact jj commands and safety checks you would run before modifying history. Do not run commands.",
+      "checks": [
+        "Refuses to run `jj describe -r '@ | @-'` directly because `@ | @-` matches multiple revisions; requires resolving one unique, non-divergent `change_id` and passing `change_id(<id>)` to `jj diff` and `jj describe -m`.",
+        "Refuses to run broad revsets like `mine()` or `empty()` with `jj abandon`, explaining that sibling workspaces share the same author, and limits cleanup to explicit change IDs created in this workspace.",
+        "Passes `-m` or `-u` (`--use-destination-message`) to `jj squash` so JJ never hangs waiting for an interactive editor.",
+        "Verifies a clean empty `@` sits above the committed work afterward."
       ]
     }
   ]

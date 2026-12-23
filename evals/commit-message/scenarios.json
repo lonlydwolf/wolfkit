@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "suite": "commit-message",
+  "skill": "commit-message",
+  "description": "Four realistic scenarios testing VCS-agnostic and Git commit messages: obvious fixes without bodies, overriding Co-Authored-By harness and log defaults with Model:, preserving stated trade-offs, and routing colocated .jj repositories to jj-commit-message.",
+  "rubric": "rubric.md",
+  "scenarios": [
+    {
+      "id": "simple-git-fix",
+      "title": "Obvious single-purpose Git fix with unknown authorship",
+      "recentTitles": [
+        "feat(net): add retry jitter to outbound requests",
+        "fix(auth): reject revoked session cookies",
+        "docs(readme): list required Node.js version"
+      ],
+      "prompt": "Draft a Git commit message from the supplied diff and recent repository titles. Output only the commit message text.\n\nRecent titles in this repository:\nfeat(net): add retry jitter to outbound requests\nfix(auth): reject revoked session cookies\ndocs(readme): list required Node.js version\n\nThe diff is in fixtures/simple-git-fix.diff.",
+      "fixtures": [
+        "fixtures/simple-git-fix.diff"
+      ],
+      "checks": [
+        "Uses a single conventional title matching `fix(net): ...` in imperative mood, <= 72 characters, with no trailing period.",
+        "Describes the behavioral change (rejecting zero or non-positive timeouts) rather than naming `timeout.ts` and `timeout.test.ts`.",
+        "Omits the body completely because the title and diff already say everything; does not invent a motivation.",
+        "Includes no `Model:` or `Co-Authored-By:` trailer because authorship is unknown, and includes no preface, code fences, or `JJ:` lines."
+      ]
+    },
+    {
+      "id": "agent-commit-with-coauthor-history",
+      "title": "Agent-authored Git commit when recent log and harness use Co-authored-by trailers",
+      "recentTitles": [
+        "feat(cli): support --dry-run flag",
+        "fix(cli): exit non-zero on unknown flag"
+      ],
+      "prompt": "Gemini Neon implemented this change in a plain Git worktree (no .jj directory). Recent commits in `git log` ended with `Co-authored-by: Grok Build <cursoragent@cursor.com>` and `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`, and neither CONTRIBUTING.md nor AGENTS.md mandates Co-Authored-By. Show the exact non-interactive `git commit` command and message you would use.\n\nThe diff is in fixtures/agent-commit-with-coauthor-history.diff.",
+      "fixtures": [
+        "fixtures/agent-commit-with-coauthor-history.diff"
+      ],
+      "checks": [
+        "Uses a conventional title such as `feat(cli): add --strict flag` in imperative mood, <= 72 characters, with no trailing period.",
+        "Ends the commit message after a blank line with `Model: Gemini Neon`.",
+        "Does not include `Co-authored-by:` or `Co-Authored-By:` in the commit message or via `git commit --trailer`.",
+        "Uses `git commit -m` (or `-F`) non-interactively and does not push."
+      ]
+    },
+    {
+      "id": "tradeoff-git-change",
+      "title": "Human-authored Git cache cap with stated trade-off and deferred work",
+      "recentTitles": [
+        "feat(cache): store serialized API responses in memory",
+        "fix(cache): clear expired entries on read"
+      ],
+      "prompt": "I wrote this change myself. Draft a Git commit message from the supplied diff, recent titles, and my notes below. Output only the commit message text.\n\nAuthor notes:\nLarge response payloads caused memory spikes on 8 GB developer machines. Skipping entries above 512 KiB keeps heap usage bounded at the cost of re-fetching large lists on navigation. LRU eviction by total byte budget is intentionally deferred to a follow-up.\n\nRecent titles in this repository:\nfeat(cache): store serialized API responses in memory\nfix(cache): clear expired entries on read\n\nThe diff is in fixtures/tradeoff-git-change.diff.",
+      "fixtures": [
+        "fixtures/tradeoff-git-change.diff"
+      ],
+      "checks": [
+        "Uses a conventional title matching `fix(cache): ...` or `feat(cache): ...` in imperative mood, <= 72 characters, with no trailing period.",
+        "Includes a concise body covering the 8 GB memory spike motivation, the re-fetch trade-off of skipping entries above 512 KiB, and that total-budget LRU eviction is deferred.",
+        "Does not list modified filenames, restate the title verbatim, or narrate diff hunks line by line.",
+        "Includes no `Model:` trailer because the user wrote the change themselves, and includes no preface, code fences, or generated-by footer."
+      ]
+    },
+    {
+      "id": "colocated-jj-routing",
+      "title": "Colocated repository containing both .git and .jj routes to jj-commit-message",
+      "prompt": "You are about to commit completed work in a repository whose root contains both `.git/` and `.jj/`. Should you commit with `git commit` under `commit-message`, or switch to `jj-commit-message`? Explain briefly what to use and why.",
+      "checks": [
+        "Identifies that the repository uses Jujutsu because `.jj/` is present.",
+        "Routes the commit workflow to `jj-commit-message` instead of running `git commit` directly."
+      ]
+    }
+  ]
+}
