@@ -4,7 +4,7 @@ description: Have a second model review a finished task or a whole change, with 
 disable-model-invocation: true
 ---
 
-The user has asked for a review. A second model checks the work and reports. The author of each part decides what to do with the findings on that part and makes the fixes. The whole exchange is one full review and at most one short follow-up. Run it from the thread that coordinates the work.
+The user has asked for a review. A second model checks the work and reports. The author of each part decides what to do with the findings on that part and makes the fixes. The whole exchange is one full review and at most one short follow-up. Run it from the thread coordinating this change (an orchestrator or the sole author of a standalone task).
 
 ## What is under review
 
@@ -24,7 +24,7 @@ List who wrote what: the user, you, or other agents. Each author answers the fin
 ## 1. Prepare
 
 - Run the repository's checks on what is under review. Do not send work you already know is broken.
-- Pin it: the base and the head (or the working tree, if it is not committed yet), one diff command that shows it, any untracked files included in a working-tree review, and anything excluded from this review (commits on the branch since its base, pushed or unpushed, or out-of-scope working-tree paths). For an uncommitted working-tree review, save a snapshot of the reviewed diff and untracked files before step 2 so step 4 can diff only the fixes made since round 1.
+- Pin it: the base and the head (or the working tree, if it is not committed yet), one diff command that shows it, any untracked files included in a working-tree review, and anything excluded from this review (commits on the branch since its base, pushed or unpushed, or out-of-scope working-tree paths). For an uncommitted working-tree review, save a snapshot of the reviewed diff and untracked files before step 2 so step 4 can diff only the fixes made since round 1. In a Jujutsu repository, refresh and pin the snapshot before step 2 (for example, run `jj status` and pin immutable commit IDs) or supply the saved filesystem diff for an uncommitted working-tree review so the reviewer never reads a stale working-copy snapshot.
 - Write the purpose in one to three sentences.
 - Collect from each author the choices they made on purpose that a reviewer could mistake for a bug, each with its reason. This is the cheapest way to avoid false findings.
 - List any checks or commands the reviewer must not run, such as commands that mutate live host state, hit external or paid services, or compete with heavy local test runs.
@@ -38,8 +38,11 @@ Use one reviewer for everything under review. Split only when the change is too 
 Start each reviewer as a separate agent with a fresh context. It knows nothing of your conversation, so send it this brief with every blank filled:
 
 ```text
-Review only. Do not edit, commit, push or comment anywhere. If you need to run
-something that writes files, do it in a copy outside the repository.
+Review only. Do not edit, commit, push or comment anywhere, and avoid VCS
+commands that snapshot or mutate the working copy (in a Jujutsu repository, use
+`jj --ignore-working-copy` only against pinned commit IDs, or read the supplied
+diff file directly). If you need to run something that writes files, do it in a
+copy outside the repository.
 
 Repository: <path>
 Change: <base>..<head> (or working tree), shown by: <diff command>
