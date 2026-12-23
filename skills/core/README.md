@@ -73,6 +73,8 @@ To draft a description without an interactive agent session, pin the target revi
   [ "$(jj log --no-graph -r "$id" -T 'commit_id ++ "\n"')" = "$cid" ] \
     || { echo "jj msg: change $rev changed or diverged while drafting" >&2; exit 1; }
   printf '%s\n' "$draft" | jj describe -r "$id" --stdin --editor
+  [ "$(jj log --no-graph -r "$id" -T '"x"')" = x ] \
+    || { echo "jj msg: change $rev diverged during describe; inspect with jj log -r '$id'" >&2; exit 1; }
 )
 ```
 
