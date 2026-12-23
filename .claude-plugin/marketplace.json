@@ -39,7 +39,10 @@
         "workflow"
       ],
       "skills": [
-        "./mine-threads"
+        "./mine-threads",
+        "./talk-through",
+        "./spin-up",
+        "./land-prs"
       ]
     }
   ]
