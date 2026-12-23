@@ -1,6 +1,6 @@
 {
   "name": "lonlydwolf-wolfkit",
-  "description": "Standalone development skills for second-model reviews, pull requests, jj change descriptions, and easier-to-scan agent replies.",
+  "description": "Standalone development skills for second-model reviews, pull requests, commit messages, jj change descriptions, and easier-to-scan agent replies.",
   "owner": {
     "name": "lonlydwolf",
     "url": "https://github.com/lonlydwolf"
@@ -8,13 +8,14 @@
   "plugins": [
     {
       "name": "wolfkit",
-      "description": "Proven core development skills for second-model reviews, pull requests, jj change descriptions, and easier-to-scan agent replies.",
+      "description": "Proven core development skills for second-model reviews, pull requests, commit messages, jj change descriptions, and easier-to-scan agent replies.",
       "source": "./skills/core",
       "category": "development",
       "tags": [
         "wolfkit",
         "code-review",
         "pull-requests",
+        "commits",
         "jj",
         "formatting"
       ],
@@ -22,6 +23,7 @@
         "./at-a-glance",
         "./request-review",
         "./file-pr",
+        "./commit-message",
         "./jj-commit-message"
       ]
     },
