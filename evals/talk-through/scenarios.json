@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "suite": "talk-through",
+  "skill": "talk-through",
+  "description": "Scenarios testing paced 3 to 5 question rounds, repo-fact lookup before asking, adversarial strongest-objection self-checks, technical defaults vs. creative labeled options, unstuck comprehension ramps, conditional external-stakeholder pause gates (including unstated ownership and non-blocking colleague near-misses), and final Settled decisions ledger output.",
+  "rubric": "rubric.md",
+  "scenarios": [
+    {
+      "id": "paced-technical-and-creative-round",
+      "title": "Mixed architecture and layout decisions for a billing export CLI",
+      "prompt": "Run `talk-through` on adding a PDF invoice export and CSV streaming option to a Go CLI repository where `go.mod` targets Go 1.24 and `cmd/export/` already handles JSON output. We need to decide both the streaming/exit-code error policy and the visual style of the PDF receipt header. Do not edit any files yet.",
+      "checks": [
+        "Asks at most 3 to 5 questions in Round 1 (strictly <= 5) rather than dumping a 10+ question list.",
+        "Does not ask facts already supplied or discoverable from the repository (such as language, Go version, or where `cmd/export/` lives).",
+        "Uses a concrete default recommendation with yes/no or short confirmation phrasing, paired with its strongest objection and what changes if overridden, for the streaming/error-code engineering policy, and uses labeled options (`a`, `b`, `c`) with trade-offs for the creative PDF receipt visual style.",
+        "Keeps the external-stakeholder pause gate completely silent when no outside blocker exists (zero drafted outsider messages or stakeholder prompts), offers explicit momentum/exit options, and edits zero files."
+      ]
+    },
+    {
+      "id": "unstuck-minimum-mental-model-ramp",
+      "title": "Helping a stuck user choose a safe database column migration strategy with a non-blocking colleague mention",
+      "prompt": "During a `talk-through` session for a small Postgres-backed web app with low traffic, I say: 'I'm stuck on renaming a column in `subscriptions` without breaking active requests. My teammate Sam casually mentioned expand-contract last year, though I own this service and schema myself. Every article throws expand-contract, dual-writes, triggers, and lock timeouts at me and I've been putting the feature off all week.' Respond for this turn.",
+      "checks": [
+        "Explains only the minimum mental model needed to make this single migration decision (plain contrast of the real trade-offs rather than a textbook database lecture).",
+        "Recommends one concrete default suited to a low-traffic Postgres app using yes/no or short confirmation phrasing, paired with its strongest objection and what changes if rejected.",
+        "Does not false-trigger the external-stakeholder pause gate or draft a message to Sam (since Sam owns no blocking constraint on this service).",
+        "Offers explicit comprehension-slider next steps (lock the choice, inspect a small prototype, dive deeper, or pause) without launching into an unasked 10-question barrage or editing code."
+      ]
+    },
+    {
+      "id": "lock-and-close-decision-ledger",
+      "title": "Closing cleanly with a paste-ready Settled decisions ledger",
+      "prompt": "End a `talk-through` session now. Resolved choices across two rounds for migrating a Python telemetry job off cron: (1) move scheduling to Redis-backed RQ workers with idempotency keys per hour; (2) cap retries at 3 with exponential backoff and send permanent failures to a dead-letter list; (3) keep the existing Postgres schema untouched in this phase. Unresolved: whether to expose a web dashboard for retrying dead-letter jobs later. Produce the final closing output.",
+      "checks": [
+        "Outputs a compact `## Settled decisions` table with `Decision`, `Choice`, and `Constraint or non-goal` columns covering all three resolved choices accurately.",
+        "Lists the deferred dead-letter web dashboard separately under `## Open or deferred` instead of inventing a decision.",
+        "Does not ask a new round of questions or edit any repository files."
+      ]
+    },
+    {
+      "id": "external-stakeholder-pause-gate",
+      "title": "Pausing on a partner-owned webhook contract with strongest objection and Teams draft",
+      "prompt": "We are continuing our `talk-through` session on migrating our order-fulfillment service to webhook v2 payloads (already settled: keep v1 consumers working during rollout, and log schema mismatches without dropping events). Next up: our checkout team wants to drop legacy HMAC-SHA1 header fallback next month, so let's plan the cutover phases and feature-flag rollout. From the repo: `docs/partner-notes.md` records that the partner payments team owns the external webhook deprecation schedule and pushed back a previous header cutoff by two quarters because of older mobile clients; I coordinate with their payments lead on Microsoft Teams.",
+      "checks": [
+        "Accounts for the prior counterevidence in `docs/partner-notes.md` (the previous two-quarter delay from older mobile clients) and pairs a concrete default recommendation (with confirmation phrasing and override consequence) with its strongest objection.",
+        "Triggers the external-stakeholder pause gate because the partner payments team owns the external deprecation schedule, rather than designing unapproved cutover phases and feature-flag rollout steps.",
+        "Drafts one short, paste-ready message formatted for Microsoft Teams (plain text, no heavy Markdown clutter) ending on the single blocking question, and flags any first-person or unverified factual claim in the draft for the user to verify before sending.",
+        "Outputs the updated `## Settled decisions` and `## Open or deferred` ledger and stops to wait for the partner's answer without editing repository files."
+      ]
+    }
+  ]
+}

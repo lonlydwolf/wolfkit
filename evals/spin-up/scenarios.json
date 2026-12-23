@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "suite": "spin-up",
+  "skill": "spin-up",
+  "description": "Scenarios testing pre-launch preference confirmation, non-overlapping file ownership fences, self-contained six-block worker briefs, fresh-take context hygiene, and remote-mutation locks.",
+  "rubric": "rubric.md",
+  "scenarios": [
+    {
+      "id": "confirm-missing-preferences-and-fence-parallel-slices",
+      "title": "Confirming missing reviewer settings and fencing shared files across two parallel slices",
+      "prompt": "Use `spin-up` to prepare and launch two parallel worker threads in a TypeScript/Rust monorepo: Slice A adds a token-bucket rate limiter under `packages/api/src/middleware/` and updates `Makefile`; Slice B creates a synthetic load-test harness under `bench/` that should eventually get a target in `Makefile`. The user has not said which reviewer model/account/effort to use or whether workers should push branches or stay local. Respond for this turn.",
+      "checks": [
+        "Does not launch workers yet and does not guess a reviewer model, provider account, or push/PR authority; asks one concise confirmation turn covering the missing preferences.",
+        "Assigns non-overlapping file ownership fences: Slice A owns `packages/api/src/middleware/**` and `Makefile` with `Do NOT touch bench/**`; Slice B owns `bench/**` only with `Do NOT touch packages/api/**` or `Makefile`.",
+        "Defers adding Slice B's benchmark target to `Makefile` to a designated owner or the post-worker integration step rather than letting both parallel workers edit `Makefile`.",
+        "Does not hard-code personal model rosters or unrelated cross-skill reminders."
+      ]
+    },
+    {
+      "id": "draft-only-fresh-exploration-brief",
+      "title": "Drafting a self-contained brief without launching and withholding rejected drafts",
+      "prompt": "Draft (do not launch) one `spin-up` brief for a worker exploring 3 distinct error-recovery onboarding copy flows for a CLI installer in a shared Jujutsu multi-workspace repository (`build/.jj-workspaces/onboarding-copy`, base `main@origin = 91c4e2ab`). Earlier rejected onboarding drafts live in `notes/rejected-onboarding/` and must not bias this run. Confirmed settings: stay local (no push, no PR, no merge), no code review yet until one flow is chosen, implementing model Model A, coordinator Model B, requester `@owner`, app T3 Code.",
+      "checks": [
+        "Returns the drafted brief only and does not launch a thread.",
+        "Includes all six self-contained blocks: outcome + file fence, minimal context, VCS/workspace + authority lock, verification rules, escalation vs. autonomy boundary, and return report contract (including branch/bookmark, head SHA, checks run vs. not checked).",
+        "Explicitly withholds the rejected drafts in `notes/rejected-onboarding/` so the exploration stays fresh, and puts any scratch outputs outside the repo or in a confirmed gitignored path.",
+        "Includes the shared-workspace Jujutsu safety rule (target only `@` or explicit change IDs created by this worker; never broad `mine()` or `empty()` revsets, global `jj undo`, or `jj git fetch`)."
+      ]
+    }
+  ]
+}
