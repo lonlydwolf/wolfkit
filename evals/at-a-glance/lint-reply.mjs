@@ -82,7 +82,13 @@ export function extractFencedBlocks(markdown) {
     const { depth, content: inner } = stripBlockquotePrefix(line);
 
     if (fence !== null) {
-      if (depth < fence.blockquoteDepth) {
+      const endedByQuote = depth < fence.blockquoteDepth;
+      const endedByList =
+        depth === fence.blockquoteDepth &&
+        fence.minContentIndent > 0 &&
+        inner.trim().length > 0 &&
+        leadingIndentWidth(inner) < fence.minContentIndent;
+      if (endedByQuote || endedByList) {
         blocks.push({
           info: fence.info,
           content: fence.contentLines.join("\n"),
@@ -167,6 +173,7 @@ export function extractFencedBlocks(markdown) {
           length: marker.length,
           info,
           blockquoteDepth: depth,
+          minContentIndent: currentListIndent(depth),
           maxCloseIndent: currentListIndent(depth) + 3,
           startLine: lineNum,
           contentLines: [],
@@ -279,7 +286,40 @@ function cleanHeadingTitle(raw) {
     .trim();
 }
 
-function findOpeningBlockEnd(proseLines) {
+function matchHeadingAt(proseLines, idx, tableLineSet) {
+  const lineNum = idx + 1;
+  if (tableLineSet.has(lineNum)) return null;
+
+  const { depth, content } = stripBlockquotePrefix(proseLines[idx]);
+  if (content.trim().length === 0) return null;
+
+  const atx = content.match(/^ {0,3}(#{1,6})(?:[ \t]+(.*?))?[ \t]*$/);
+  if (atx) {
+    return {
+      title: cleanHeadingTitle(atx[2] ?? ""),
+      endIdx: idx,
+    };
+  }
+
+  if (
+    idx + 1 < proseLines.length &&
+    !tableLineSet.has(lineNum + 1) &&
+    !/^[ \t]*(?:[-+*]|\d{1,9}[.)])[ \t]+/.test(content) &&
+    !/^ {0,3}(?:(?:\*[ \t]*){3,}|(?:-[ \t]*){3,}|(?:_[ \t]*){3,})$/.test(content)
+  ) {
+    const next = stripBlockquotePrefix(proseLines[idx + 1]);
+    if (next.depth === depth && /^ {0,3}(?:=+|-+)[ \t]*$/.test(next.content)) {
+      return {
+        title: cleanHeadingTitle(content),
+        endIdx: idx + 1,
+      };
+    }
+  }
+
+  return null;
+}
+
+function findOpeningBlockEnd(proseLines, tableLineSet) {
   const textAt = (idx) => stripBlockquotePrefix(proseLines[idx]).content.trim();
   let i = 0;
   while (i < proseLines.length && textAt(i).length === 0) {
@@ -287,14 +327,22 @@ function findOpeningBlockEnd(proseLines) {
   }
   if (i >= proseLines.length) return 0;
 
-  if (/^#{1,6}(?:[ \t]|$)/.test(textAt(i))) {
-    i += 1;
+  const leadingHeading = matchHeadingAt(proseLines, i, tableLineSet);
+  if (leadingHeading) {
+    i = leadingHeading.endIdx + 1;
     while (i < proseLines.length && textAt(i).length === 0) {
       i += 1;
     }
+    if (i >= proseLines.length || matchHeadingAt(proseLines, i, tableLineSet)) {
+      return leadingHeading.endIdx + 1;
+    }
   }
 
-  while (i < proseLines.length && textAt(i).length > 0) {
+  while (
+    i < proseLines.length &&
+    textAt(i).length > 0 &&
+    !matchHeadingAt(proseLines, i, tableLineSet)
+  ) {
     i += 1;
   }
   return i; // 1-based line number of last line in the opening block
@@ -374,9 +422,25 @@ const PREAMBLE_PATTERNS = [
 
 function matchesExactToken(text, token) {
   const escaped = token.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const prefix = /^[A-Za-z0-9_]/.test(token) ? "(?<![A-Za-z0-9_])" : "";
-  const suffix = /[A-Za-z0-9_]$/.test(token) ? "(?![A-Za-z0-9_])" : "";
+  const prefix = /^\d/.test(token)
+    ? "(?<![A-Za-z0-9_])(?<!\\d\\.)"
+    : /^[A-Za-z0-9_]/.test(token)
+      ? "(?<![A-Za-z0-9_])"
+      : "";
+  const suffix = /\d$/.test(token)
+    ? "(?![A-Za-z0-9_]|\\.\\d)"
+    : /[A-Za-z0-9_]$/.test(token)
+      ? "(?![A-Za-z0-9_])"
+      : "";
   return new RegExp(`${prefix}${escaped}${suffix}`).test(text);
+}
+
+function blockContainsCommand(content, command) {
+  const target = command.trim();
+  if (target.includes("\n")) {
+    return content.trim() === target;
+  }
+  return content.split("\n").some((line) => line.trim() === target);
 }
 
 /**
@@ -418,9 +482,16 @@ export function lintReply(rawText, options = {}) {
 
   const { proseLines, blocks } = extractFencedBlocks(normalized);
   const tables = extractTables(proseLines);
-  const openingEndLine = findOpeningBlockEnd(proseLines);
+  const tableLineSet = new Set();
+  for (const table of tables) {
+    for (let ln = table.startLine; ln <= table.endLine; ln += 1) {
+      tableLineSet.add(ln);
+    }
+  }
+  const openingEndLine = findOpeningBlockEnd(proseLines, tableLineSet);
 
-  // 1. Check first non-empty prose line for filler intro preamble.
+  // 1. Check first non-empty prose line (and the first content line after an
+  // optional descriptive title) for filler intro preamble.
   const firstProseIdx = proseLines.findIndex(
     (line) => stripBlockquotePrefix(line).content.trim().length > 0,
   );
@@ -432,27 +503,52 @@ export function lintReply(rawText, options = {}) {
       errors.push(
         `line ${firstProseIdx + 1}: filler intro preamble is not allowed ("${firstLine.slice(0, 80)}")`,
       );
+    } else {
+      const leadingHeading = matchHeadingAt(proseLines, firstProseIdx, tableLineSet);
+      if (leadingHeading) {
+        let nextIdx = leadingHeading.endIdx + 1;
+        while (
+          nextIdx < proseLines.length &&
+          stripBlockquotePrefix(proseLines[nextIdx]).content.trim().length === 0
+        ) {
+          nextIdx += 1;
+        }
+        if (nextIdx < proseLines.length) {
+          const afterTitle = stripPreambleFormatting(
+            stripBlockquotePrefix(proseLines[nextIdx]).content,
+          );
+          if (PREAMBLE_PATTERNS.some((pattern) => pattern.test(afterTitle))) {
+            errors.push(
+              `line ${nextIdx + 1}: filler intro preamble is not allowed ("${afterTitle.slice(0, 80)}")`,
+            );
+          }
+        }
+      }
     }
   }
 
-  // 2. Scan masked prose lines for banned meta-headings and closing recaps.
+  // 2. Scan masked prose lines for banned meta-headings (ATX and Setext) and
+  // closing recaps.
   for (let i = 0; i < proseLines.length; i += 1) {
     const lineNum = i + 1;
     const unquoted = stripBlockquotePrefix(proseLines[i]).content;
     if (unquoted.trim().length === 0) continue;
 
-    const headingMatch = unquoted.match(/^ {0,3}(#{1,6})(?:[ \t]+(.*?))?[ \t]*$/);
-    if (headingMatch) {
-      const title = cleanHeadingTitle(headingMatch[2] ?? "");
-      if (BANNED_META_HEADING_RE.test(title)) {
+    const heading = matchHeadingAt(proseLines, i, tableLineSet);
+    if (heading) {
+      if (BANNED_META_HEADING_RE.test(heading.title)) {
         errors.push(
-          `line ${lineNum}: banned skill or layer heading "${title}"`,
+          `line ${lineNum}: banned skill or layer heading "${heading.title}"`,
         );
-      } else if (lineNum > openingEndLine && CLOSING_RECAP_HEADING_RE.test(title)) {
+      } else if (
+        lineNum > openingEndLine &&
+        CLOSING_RECAP_HEADING_RE.test(heading.title)
+      ) {
         errors.push(
-          `line ${lineNum}: closing recap heading "${title}" restates the opening`,
+          `line ${lineNum}: closing recap heading "${heading.title}" restates the opening`,
         );
       }
+      i = heading.endIdx;
       continue;
     }
 
@@ -506,10 +602,10 @@ export function lintReply(rawText, options = {}) {
     }
   }
 
-  // 6. Required fenced command block.
+  // 6. Required fenced command block (complete command line match).
   if (options.requireFencedCommand) {
     const foundInFence = blocks.some((block) =>
-      block.content.includes(options.requireFencedCommand),
+      blockContainsCommand(block.content, options.requireFencedCommand),
     );
     if (!foundInFence) {
       errors.push(

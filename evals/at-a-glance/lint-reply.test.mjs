@@ -267,6 +267,24 @@ test("checks exact verbatim tokens and fenced command requirement on release-dep
     resMissingFence.errors.some((e) => e.includes("must appear in a fenced code block")),
   );
 
+  const wrongFencedCmd = [
+    "**Do not publish build 82 yet.** QA approval for build 81 does not transfer.",
+    "",
+    "Inline mention of `npm run replay -- --build 82` only; fence below has the wrong build:",
+    "",
+    "```sh",
+    "npm run replay -- --build 820",
+    "```",
+    "",
+    "Previous failure: `Error: fixture missing`.",
+  ].join("\n");
+
+  const resWrongFenced = lintReply(wrongFencedCmd, opts);
+  assert.equal(resWrongFenced.ok, false);
+  assert.ok(
+    resWrongFenced.errors.some((e) => e.includes("must appear in a fenced code block")),
+  );
+
   const valid = [
     "**Do not publish build 82 yet.** QA approval for build 81 does not transfer, and restoring the fixture has not verified the rerun.",
     "",
@@ -281,6 +299,48 @@ test("checks exact verbatim tokens and fenced command requirement on release-dep
 
   const resValid = lintReply(valid, opts);
   assert.equal(resValid.ok, true, resValid.errors.join("\n"));
+});
+
+test("handles list-ended fences, no-blank-line headings, Setext headings, post-title preambles, and decimal token boundaries", () => {
+  const listEndedFence = [
+    "- ```sh",
+    "  echo ok",
+    "",
+    "## At a glance",
+    "Hold.",
+  ].join("\n");
+  const resListFence = lintReply(listEndedFence);
+  assert.equal(resListFence.ok, false);
+  assert.ok(resListFence.errors.some((e) => e.includes('banned skill or layer heading "At a glance"')));
+
+  const noBlankLineHeading = "Hold the merge.\n## Bottom line\nHold the merge.";
+  const resNoBlank = lintReply(noBlankLineHeading);
+  assert.equal(resNoBlank.ok, false);
+  assert.ok(resNoBlank.errors.some((e) => e.includes('closing recap heading "Bottom line"')));
+
+  const postTitlePreamble = "# Build 82\n\nHere is your analysis.\n\nDo not publish.";
+  const resPostTitle = lintReply(postTitlePreamble);
+  assert.equal(resPostTitle.ok, false);
+  assert.ok(resPostTitle.errors.some((e) => e.includes("line 3: filler intro preamble")));
+
+  const setextMeta = "At a glance\n===========\n\nHold the merge.";
+  const resSetextMeta = lintReply(setextMeta);
+  assert.equal(resSetextMeta.ok, false);
+  assert.ok(resSetextMeta.errors.some((e) => e.includes('banned skill or layer heading "At a glance"')));
+
+  const setextRecap = "Hold the merge.\n\nBottom line\n-----------\nHold the merge.";
+  const resSetextRecap = lintReply(setextRecap);
+  assert.equal(resSetextRecap.ok, false);
+  assert.ok(resSetextRecap.errors.some((e) => e.includes('closing recap heading "Bottom line"')));
+
+  const thematicBreak = "Hold the merge.\n\n---\n\nDetails follow.";
+  assert.equal(lintReply(thematicBreak).ok, true);
+
+  assert.equal(lintReply("Replays hit 40.5 destinations.", { requiredTokens: ["40"] }).ok, false);
+  assert.equal(lintReply("Costs $60.50 per month.", { requiredTokens: ["$60"] }).ok, false);
+  assert.equal(lintReply("Rate was 0.40 overall.", { requiredTokens: ["40"] }).ok, false);
+  assert.equal(lintReply("Replays hit 40.", { requiredTokens: ["40"] }).ok, true);
+  assert.equal(lintReply("Costs $60.", { requiredTokens: ["$60"] }).ok, true);
 });
 
 test("passes a clean multi-stream decision gate reply", () => {
