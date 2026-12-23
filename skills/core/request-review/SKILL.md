@@ -4,7 +4,7 @@ description: Have a second model review a finished task or a whole change, with 
 disable-model-invocation: true
 ---
 
-The user has asked for a review. A second model checks the work and reports. The author of each part decides what to do with the findings on that part and makes the fixes. The whole exchange is one full review and at most one short follow-up. Run it from the thread that coordinates the work.
+The user has asked for a review. A second model checks the work and reports. The author of each part decides what to do with the findings on that part and makes the fixes. The whole exchange is one full review and at most one short follow-up. Run it from the thread coordinating this change (an orchestrator or the sole author of a standalone task).
 
 ## What is under review
 
@@ -38,7 +38,9 @@ Use one reviewer for everything under review. Split only when the change is too 
 Start each reviewer as a separate agent with a fresh context. It knows nothing of your conversation, so send it this brief with every blank filled:
 
 ```text
-Review only. Do not edit, commit, push or comment anywhere. If you need to run
+Review only. Do not edit, commit, push or comment anywhere, and avoid VCS
+commands that snapshot or mutate the working copy (for example, use
+`jj --ignore-working-copy` in a Jujutsu repository). If you need to run
 something that writes files, do it in a copy outside the repository.
 
 Repository: <path>
