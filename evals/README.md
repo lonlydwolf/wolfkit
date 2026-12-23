@@ -46,6 +46,8 @@ Run small, paired trials instead of burning quota on large blind sweeps:
 | Suite | Skill | Focus |
 |---|---|---|
 | `evals/at-a-glance/` | `at-a-glance` | 8 interruption, anti-bloat, and decision-gate cases, facilitator checks, exact-text retention, cross-family anti-bloat checks, and deterministic `lint-reply.mjs` checker |
+| `evals/audit-study/` | `audit-study` | Code-and-data-traced study readiness audits, leakage and stub detection, runbook/GPU refusal, failed-run preservation, and anti-scorecard conciseness |
+| `evals/check-gap/` | `check-gap` | Section-level novelty falsification against anchor/follow-up papers, provenance separation, fixed-constraint pivot guards, and abstract-only honesty |
 | `evals/commit-message/` | `commit-message` | VCS-agnostic and Git titles, body discipline, `Model:` precedence over `Co-Authored-By:` defaults, and colocated `.jj` routing |
 | `evals/file-pr/` | `file-pr` | Handoff-bundle packaging, native/2x visuals and video embeds, optional `Designed by` attribution, and honest flaky-plus-rerun reporting |
 | `evals/jj-commit-message/` | `jj-commit-message` | Conventional titles, omitting redundant bodies, `JJ:` split notes, `Model:` precedence over `Co-Authored-By:` history, and JJ revset/editor safety rails |
