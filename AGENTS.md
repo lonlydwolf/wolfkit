@@ -18,7 +18,7 @@
 
 ## Verification and workflow
 
-- Run `npm run check`, `npm test`, `node evals/check.mjs`, and `node --test evals/check.test.mjs` after edits and before committing.
+- Run `npm run check`, `npm test`, `node evals/check.mjs`, and `npm run test:evals` after edits and before committing.
 - Verify skill behavior changes against [evals/README.md](evals/README.md) when relevant evals exist.
 - Keep [.claude-plugin/marketplace.json](.claude-plugin/marketplace.json) synced with active skills (never list `skills/archive/`).
 - Follow Conventional Commits and include a `Model: <name>` trailer on agent-authored commits; see [CONTRIBUTING.md](CONTRIBUTING.md).

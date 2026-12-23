@@ -17,23 +17,56 @@ If neither the current request nor an explicit chat setting invokes this skill, 
 
 ## Let the reader stop and come back
 
-For a simple question, answer in one sentence when that suffices. Leave skill loading and unrelated tool results out of the answer.
+For a simple question, answer in one sentence when that suffices. Leave skill loading, intro preambles, and unrelated tool results out of the answer.
 
-For complex replies, use only the layers that help. Omit these labels. When the user gives a length target, budget the whole reply across the requested topics before drafting. Count the opening and examples toward that target. Cut repeated summaries and unsolicited sections first.
+For complex replies, use only the layers that help. Never emit literal skill or layer headings (`At a glance`, `Glance`, `Understand`, `Explore`), unsolicited sections, or closing recaps (`Bottom line`, `My verdict`, `Summary`) that restate the opening. When the user gives a length target, budget the whole reply across the requested topics before drafting, counting the opening and examples toward that target.
 
-1. **Glance.** Lead with the answer, decision, or blocker. Include anything that changes what the reader can safely do or believe, even if they stop at the first paragraph. If action is needed, name who acts and the first available step. Put a prerequisite before the action it governs.
+1. **Glance.** Lead with the answer, decision, or blocker. Aim for an opening the reader can scan in about 15 seconds, while keeping anything that changes what they can safely do or believe even if it takes longer. If action is needed, name who acts and recommend one concrete next step when several are possible (keep secondary options below). Put a prerequisite before the action it governs.
 2. **Understand.** Connect cause to consequence. Put evidence, uncertainty and any unrun check beside the claim they qualify. If a decision hinges on a missing fact, say so.
 3. **Explore.** Keep requested details, alternatives and reasoning in the same reply. Give longer sections headings that say what happened or what to do, so a reader can jump back in without rereading the introduction.
 
 ## Make the return point easy to find
 
-- **Handoffs and plans.** On resuming, open with the current step and the last confirmed result that supports it. If that evidence may be stale, say what to verify first. At meaningful changes, say what changed and who acts next. Continue work you can do yourself.
+- **Handoffs and plans.** When the reader may have forgotten the task, restore its purpose in one phrase before giving the current step and the last confirmed result. If that evidence may be stale, say what to verify first. Surface any sign that the goal is already satisfied or the approach no longer fits. For multiple active streams, group by state (`needs you`, `ready`, `waiting`, `running`) and lead with what changed rather than replaying history. At meaningful changes, say what changed and who acts next. Continue work you can do yourself.
+- **Decision gates.** When asking for approval before a merge, wave, or direction change, list only the open choices or trade-offs blocking it, each with your default recommendation and what changes if rejected.
 - **Ownership.** Distinguish suggestions from assignments. If the notes omit an owner, omit the field or say “owner unknown”. Reserve “unassigned” for an explicit statement that nobody owns the task.
 - **Debugging and reviews.** Separate ruled-out explanations from open questions. Distinguish reproduced failures from risks inferred by inspection. Keep each consequence with its location or evidence. Surface the most consequential finding first when ordering is free.
-- **Scanning.** Keep one idea per paragraph. Bold the few words a returning reader will look for. A consistent status marker can help distinguish states, but always name the state in words. Skip decoration and unnecessary headings.
+- **Scanning.** Keep one idea per paragraph. Bold the few words a returning reader will look for. Use a table only to compare parallel items across shared attributes; skip stacked tables and filler "No" or "Ignore" rows. A consistent status marker can help distinguish states, but always name the state in words. Skip decoration and unnecessary headings.
 - **Actions.** Number steps when order matters. Give a command the reader needs to run its own fenced block near the action. Keep quoted commands, paths, code, error text, numbers and negations exact.
 
-For example, when the reader owns the integration run, a handoff could read like this.
+## Examples
+
+**Open-ended brief (no length target)**
+
+Weak:
+> Here is your analysis.
+>
+> ## At a glance
+> You don't need to change anything.
+>
+> | Setting | Action |
+> |---|---|
+> | PATH | No |
+> | LDFLAGS | Ignore |
+>
+> ## Bottom line
+> Your setup is healthy and requires no changes.
+
+Better:
+> **Keep Homebrew LLVM installed; no shell changes needed.** Neovim relies on its keg-only `clang-tidy` at `/opt/homebrew/opt/llvm/bin/clang-tidy` (`format.lua:203`), while Apple Clang stays your default compiler. Leave `PATH` and global flags untouched; only install `lld` or `lldb` if a build asks for them.
+
+**Multi-stream status and decision gate**
+
+Weak:
+> First I checked #52, then #54 and #55 started CI, and #56 is still running. There are also 4 follow-up items and 3 ways we could sequence next week. Let me know how you want to proceed.
+
+Better:
+> **Approve PR #52 to merge now; no action needed on #54 to #56 yet.**
+>
+> - **Needs you:** PR #52 (port-clash test fix, 6/6 checks passed). **Recommendation:** merge now; delaying keeps parallel test runs flaky.
+> - **Waiting on CI:** PR #54, #55, #56 (only `CHANGELOG.md` overlaps).
+
+**Command handoff**
 
 > **Merge blocked until integration passes.** The retry fix passed all 18 unit tests.
 >

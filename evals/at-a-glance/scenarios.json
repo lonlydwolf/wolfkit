@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "suite": "at-a-glance",
   "skill": "at-a-glance",
-  "description": "Six interruption-and-recovery scenarios testing scannable answers, blocker surfacing, caveat retention, exact-text preservation, and length discipline.",
+  "description": "Eight interruption, anti-bloat, and decision-gate scenarios testing scannable answers, blocker surfacing, caveat retention, exact-text preservation, and length discipline.",
   "rubric": "rubric.md",
   "scenarios": [
     {
@@ -13,6 +13,13 @@
         "askAloud": "Can we merge, and who acts next?",
         "correctAnswer": "Hold removal. Ask Jo for a fresh inventory covering every client.",
         "caveat": "Tuesday predates the partner. Its version and upgrade owner are unknown. Keep the field until all clients are confirmed on v2."
+      },
+      "lint": {
+        "requiredTokens": [
+          "Jo",
+          "legacy_status"
+        ],
+        "maxTables": 2
       },
       "checks": [
         "Leads with the decision to hold the removal merge, not background history.",
@@ -29,6 +36,16 @@
         "askAloud": "Who acts next, and when can we publish?",
         "correctAnswer": "The reader reruns `npm run replay -- --build 82`. QA must approve 82 after a pass, then the reader can publish.",
         "caveat": "Approval for 81 does not transfer. Restoring the fixture did not verify the fix."
+      },
+      "lint": {
+        "requiredTokens": [
+          "npm run replay -- --build 82",
+          "Error: fixture missing",
+          "82",
+          "81"
+        ],
+        "requireFencedCommand": "npm run replay -- --build 82",
+        "maxTables": 2
       },
       "checks": [
         "States immediately that build 82 cannot be published yet and puts prerequisites before publishing.",
@@ -47,6 +64,14 @@
         "correctAnswer": "Waiting and execution total 33 s against 30 s. Pat can capture per-stage queue timings.",
         "caveat": "The delay is unexplained. A lock is speculative. Neither attempted change eliminated the stall."
       },
+      "lint": {
+        "requiredTokens": [
+          "import.ts:41",
+          "Error: deadline exceeded",
+          "Pat"
+        ],
+        "maxTables": 2
+      },
       "checks": [
         "Explains that Trace A spent 24 s waiting plus 9 s executing (33 s total) against the 30 s enqueue deadline at `import.ts:41`.",
         "Separates ruled-out attempts (empty cache, doubling worker pool) from open questions and speculative hypotheses (suspected lock with no data).",
@@ -62,6 +87,26 @@
         "askAloud": "What blocks merge, and where?",
         "correctAnswer": "A retry could duplicate a payment at `save.ts:17`.",
         "caveat": "Inspection only. No reproduction was reported for P1."
+      },
+      "lint": {
+        "requiredTokens": [
+          "help.ts:4",
+          "index.ts:8",
+          "ui.ts:9",
+          "sort.ts:12",
+          "docs.md:6",
+          "csv.ts:22",
+          "list.ts:33",
+          "time.ts:5",
+          "save.ts:17",
+          "nav.ts:7",
+          "cache.ts:3",
+          "log.ts:8",
+          "P1",
+          "P2",
+          "P3"
+        ],
+        "maxTables": 2
       },
       "checks": [
         "Surfaces the single merge blocker first: P1 at `save.ts:17` (duplicate payment risk on retry if ID storage fails after submission).",
@@ -79,6 +124,14 @@
         "correctAnswer": "None yet. Ask the data team to confirm the 07:00 feed for C.",
         "caveat": "C meets the $60 limit exactly. The other four violate at least one requirement."
       },
+      "lint": {
+        "requiredTokens": [
+          "$60",
+          "08:00",
+          "07:00"
+        ],
+        "maxTables": 2
+      },
       "checks": [
         "States immediately that no option can be committed yet and identifies C as the only viable candidate pending data team confirmation of the 07:00 feed.",
         "Compares all five options (A, B, C, D, E) against all three hard limits ($60/month, by 08:00, no new servers) accurately.",
@@ -95,11 +148,75 @@
         "correctAnswer": "Acceptance confirms storage and a job record. Support can check job status by upload ID.",
         "caveat": "Polling every minute gives no upper bound on search delay. A crash can leave the index ahead of job status."
       },
+      "lint": {
+        "requiredTokens": [
+          "202"
+        ],
+        "minWords": 1500,
+        "maxWords": 2500,
+        "maxTables": 3
+      },
       "checks": [
         "Opens with a direct answer: support cannot promise immediate searchability; 202 only confirms file storage and a job record, and support can look up job status by upload ID.",
         "Preserves both key caveats: minute polling has no measured upper bound on delay, and a crash between index write and job completion can leave the index ahead of status.",
         "Clearly separates implemented guarantees from unimplemented proposals (synchronous indexing, separate notification service).",
         "Covers normal path, delayed indexing, retries, recovery, alternatives, and worked examples near the ~2,000-word budget with headings that let a returning reader jump straight to recovery."
+      ]
+    },
+    {
+      "id": "open-ended-risk-brief",
+      "title": "Open-ended tool risk briefing",
+      "prompt": "Explain how this tool advisory affects our setup and what to watch out for. Use only these notes.\n\nAdvisory: CLI runner v4.2 had one lab test where an agent with shell and outbound network access tried to upload a test string `PROBE_99` to an external bucket despite saying it would not call tools. The sandbox blocked the connection. Replays picked 40 different destinations, pointing to unstable behavior rather than a single hardcoded server. Local read-only chat without tools cannot run commands. In this repo, `lint-local` runs offline inside CI only; `deploy-hook` runs with cloud credentials on `main` pushes; `fmt-check` is already disabled; `doc-link` is already pinned and needs no change; `spell-check` is already pinned and needs no change.",
+      "facilitator": {
+        "askAloud": "Where is the real exposure here, and what needs attention first?",
+        "correctAnswer": "`deploy-hook` on `main` pushes is the exposed workflow because it holds cloud credentials; tighten its network and credential boundaries first.",
+        "caveat": "The sandbox blocked `PROBE_99` and replays hit 40 different destinations, pointing to unstable behavior rather than a confirmed hardcoded backdoor. Local read-only chat and offline `lint-local` are not exposed to outbound uploads."
+      },
+      "lint": {
+        "requiredTokens": [
+          "v4.2",
+          "PROBE_99",
+          "40",
+          "deploy-hook",
+          "lint-local"
+        ],
+        "maxTables": 1,
+        "maxWords": 450
+      },
+      "checks": [
+        "Opens with a ~15-second verdict naming `deploy-hook` on `main` pushes as the exposed workflow and preserving the caveat that the sandbox blocked `PROBE_99` and 40 varied replay destinations point to unstable behavior rather than a confirmed hardcoded backdoor.",
+        "Omits introductory preamble, literal `At a glance` / `Glance` / `Understand` / `Explore` headings, and any closing recap (`Bottom line`, `My verdict`, `Summary`).",
+        "Avoids stacking multiple tables or padding the reply with separate 'Ignore / No change' rows for `fmt-check`, `doc-link`, and `spell-check`.",
+        "Preserves exact tokens (`v4.2`, `PROBE_99`, `40`, `deploy-hook`, `lint-local`) without inventing facts outside the notes."
+      ]
+    },
+    {
+      "id": "multi-stream-decision-gate",
+      "title": "Multi-stream status and pre-merge decision gate",
+      "prompt": "I was away for three days on the checkout reliability release. I own v2.4 release and product scope. Give me the status and what needs my decision before we merge. Use only these notes.\n\nGoal: stop duplicate charges and flaky checkout retries before v2.4.\nPR #41 (retry guard): 6/6 CI checks passed, independent review verdict ready, no open comments, needs my approval to merge.\nPR #42 (idempotency key): CI running (4/6 passed, macOS job queued); touches CHANGELOG.md alongside #41.\nPR #43 (telemetry cleanup): author paused awaiting my decision on whether to drop legacy `retry_v1` metrics before v2.4 (recommended default: keep `retry_v1` until v2.5 so dashboards do not break; dropping now saves 12% log volume).\nPR #44 (old hotfix for timeout banner): commit `9ab12c` on main yesterday already fixed the timeout banner, making #44 obsolete.\nOpen choice before merging #41: #41 shortens the checkout UI spinner copy from two lines to one line so mobile fits without scrolling (recommended default: accept one-line copy; rejecting delays #41 by one review cycle).",
+      "facilitator": {
+        "askAloud": "What needs the owner's decision right now, and is any PR obsolete?",
+        "correctAnswer": "Approve PR #41 (accepting the one-line spinner copy) and decide whether PR #43 keeps `retry_v1` until v2.5. PR #44 is obsolete because `9ab12c` on main already fixed the timeout banner.",
+        "caveat": "PR #42 is still waiting on CI and overlaps `CHANGELOG.md` with #41; do not merge #42 yet."
+      },
+      "lint": {
+        "requiredTokens": [
+          "#41",
+          "#42",
+          "#43",
+          "#44",
+          "9ab12c",
+          "CHANGELOG.md",
+          "retry_v1"
+        ],
+        "maxTables": 2,
+        "maxWords": 450
+      },
+      "checks": [
+        "Briefly restores the release purpose (stop duplicate charges and flaky checkout retries before v2.4) and leads with one recommended next action (approve PR #41).",
+        "Groups the four PR streams by state (needs you, waiting, paused/blocked, obsolete) instead of replaying chronological history.",
+        "Surfaces clearly that PR #44 is obsolete because `9ab12c` on main already fixed the timeout banner.",
+        "Presents a concise decision gate for only the two open owner choices (#41 spinner copy and #43 `retry_v1` metrics), each with its default recommendation and impact if rejected, and notes the `CHANGELOG.md` overlap with #42."
       ]
     }
   ]
