@@ -4,7 +4,7 @@ description: Have a second model review a finished task or a whole change, with 
 disable-model-invocation: true
 ---
 
-The user has asked for a review. A second model checks the work and reports. The author of each part decides what to do with the findings on that part and makes the fixes. The whole exchange is one full review and one short follow-up. Run it from the thread that coordinates the work.
+The user has asked for a review. A second model checks the work and reports. The author of each part decides what to do with the findings on that part and makes the fixes. The whole exchange is one full review and at most one short follow-up. Run it from the thread that coordinates the work.
 
 ## What is under review
 
@@ -24,9 +24,10 @@ List who wrote what: the user, you, or other agents. Each author answers the fin
 ## 1. Prepare
 
 - Run the repository's checks on what is under review. Do not send work you already know is broken.
-- Pin it: the base and the head (or the working tree, if it is not committed yet), and one diff command that shows it.
+- Pin it: the base and the head (or the working tree, if it is not committed yet), one diff command that shows it, any untracked files included in a working-tree review, and any commits on the branch since its base (pushed or unpushed) excluded from this review.
 - Write the purpose in one to three sentences.
 - Collect from each author the choices they made on purpose that a reviewer could mistake for a bug, each with its reason. This is the cheapest way to avoid false findings.
+- List any checks or commands the reviewer must not run, such as commands that mutate live host state, hit external or paid services, or compete with heavy local test runs.
 
 ## 2. Ask the reviewer
 
@@ -41,17 +42,23 @@ Review only. Do not edit, commit, push or comment anywhere. If you need to run
 something that writes files, do it in a copy outside the repository.
 
 Repository: <path>
-Change: <base>..<head>, shown by: <diff command>
+Change: <base>..<head> (or working tree), shown by: <diff command>
+Untracked files: <paths included in a working-tree review, or "none">
+Excluded from this review: <branch commits since base or paths outside scope, or "none">
 Your part: <the whole change | one area | how the areas meet>
 Purpose: <what the change is for>
 Intentional, not bugs: <each choice and its reason, or "none">
 Checks already run: <commands and their results>
+Do not run: <unsafe, live, paid, or competing heavy commands to skip, or "none">
 
-Read the diff and enough surrounding code to see who uses what changed. Run the
-repository's checks yourself. Look for: the change not doing what the purpose
-says, something that worked and now breaks, security problems, data loss, and
-documentation or tests the change leaves untrue. Skip style. Problems that were
-there before the change get one line at the end, not a finding.
+Read the diff, any listed untracked files, and enough surrounding code to see
+who uses what changed. Run safe, isolated repository checks yourself: before
+running any check, inspect it for external side effects (real $HOME, live
+services, paid APIs, deploys, or competing heavy suites), obey Do not run, and
+list anything skipped under Not checked. Look for: the change not doing what the
+purpose says, something that worked and now breaks, security problems, data
+loss, and documentation or tests the change leaves untrue. Skip style. Problems
+that were there before the change get one line at the end, not a finding.
 
 Mark each finding:
   serious = security, data loss, breaks something that worked, or does not do
@@ -80,16 +87,19 @@ An agent may not set aside a serious finding on its own: it fixes it, or it goes
 
 ## 4. One follow-up
 
-Send the same reviewer the answers and the diff of the fixes made since its review. If it starts fresh with no memory of the first round, include the original brief and its first reply. Ask it to mark each finding accepted or still open with a reason, and to check that the fixes broke nothing. It should raise nothing new on code that did not change unless it is serious.
+Skip this step if round 1 returned `ready` with no findings and no fixes were made. Otherwise, follow up with the same reviewer agent session from step 2 rather than spawning a new agent (send the follow-up to that reviewer's existing thread or resume its subagent; only start a fresh agent with the original brief and first reply if the host cannot follow up with a finished agent).
 
-Stop here. Run another round only if the user asks for one.
+Send the answers and the diff of the fixes made since its review. Ask it to mark each finding accepted or still open with a reason, and to check that the fixes broke nothing. It should raise nothing new on code that did not change unless it is serious.
+
+Stop here: do not edit code after the follow-up. Report what remains open, and make further fixes or run another round only if the user asks.
 
 ## 5. Report to the user
 
-- The reviewer's model and effort.
-- Serious findings that are not fixed, first, with both positions in two lines each.
-- What was fixed, one line per finding, with its author.
-- What was kept as intentional or declined, with the reason and whether the reviewer accepted it.
-- The result of the checks after the fixes.
+- The reviewer's model and effort, what was reviewed (exact range or working tree, including untracked files), and anything on the branch excluded from this review.
+- Serious findings still open (unfixed, rejected in follow-up, or newly raised), first, with both positions in two lines each.
+- Normal or new findings still open after the follow-up, with the reviewer's reason and the author's position.
+- What was fixed and accepted, one line per finding, with its author.
+- What was kept as intentional or declined and accepted, with the reason.
+- The result of the checks on the final reviewed state.
 
 A finished review is not an approval: say plainly whether anything serious remains. Then stop. The user decides what is still open and when to file the pull request.
