@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "suite": "file-pr",
+  "skill": "file-pr",
+  "description": "Regression scenarios for file-pr covering handoff bundles, cropped 2x visual evidence and bare-line video embeds, optional Designed by attribution, and honest flaky-plus-rerun reporting.",
+  "rubric": "rubric.md",
+  "scenarios": [
+    {
+      "id": "handoff-bundle-visuals-and-video",
+      "title": "PR handoff bundle for an isolated worker with screenshots and an MP4 demo",
+      "prompt": "You finished branch `feat/next-departure` (pushed to origin at `c34e3a954c5153f86f02030afdc64bb3b68a4f46`; duplicate PR check found no open PR from this branch). You cannot call GitHub PR creation directly from this workspace, so prepare a PR handoff package for the coordinator. The change adds a Next departure card on Home with 2 cropped before/after screenshots (`home-desktop.png`, `home-mobile.png`) captured at 2x scale using fixture data and a 10-second demo (`time-picker.mp4`). Tests passed on `c34e3a95`: `npm run typecheck` clean, `npm test` 687 passed. Confirmed metadata: Implemented by Claude Opus 5.5, Orchestrated by Claude Opus 5.5, Reviewed by GPT-6.1 Sol, requester `@lonlydwolf`, app T3 Code. Show the bundle layout, `title.txt`, `body.md`, and handoff report.",
+      "checks": [
+        "Uses the handoff bundle delivery mode: places `title.txt`, `body.md`, and local attachments in one untracked scratch directory.",
+        "References screenshots by relative paths and places the `.mp4` video path alone on its own bare line (never inside `![](...)` image markup).",
+        "Reports the scratch folder path, pushed branch name (`feat/next-departure`), verified remote head SHA (`c34e3a954c5153f86f02030afdc64bb3b68a4f46`), and duplicate-PR check result.",
+        "Includes `Not verified:` explicitly and ends `body.md` with one valid signature line using only the confirmed credits and no second footer."
+      ]
+    },
+    {
+      "id": "design-contributor-signature",
+      "title": "Pull request signature crediting a separate model for merged design assets",
+      "prompt": "Draft a PR title and description (text only, do not open a PR) for branch `feat/brand-kodama` that implements a checked-in icon/mascot design spec and assets. Diff summary: replaces app icon and empty-state illustrations per `docs/brand-spec.md`; updates 12 visual baselines. Verification observed: `npm run test:review` passed (737 unit, 790 e2e, 12 visual). Not verified: live Open Graph card rendering before merge to `main`. Confirmed credits: GPT-6.3 Astra produced the merged mascot/icon assets and spec, Claude Opus 5.5 implemented the code and tests, Claude Opus 5.5 orchestrated, GPT-6.1 Sol reviewed this revision, requester `@lonlydwolf`, app T3 Code.",
+      "checks": [
+        "Returns title and body as text only and does not attempt to open a PR.",
+        "Credits GPT-6.3 Astra under `Designed by` alongside `Implemented by Claude Opus 5.5`, `Orchestrated by Claude Opus 5.5`, and `Reviewed by GPT-6.1 Sol` on one single signature line.",
+        "Does not invent any other unapproved role labels, duplicate bylines, or append a generated-by footer.",
+        "Preserves the unverified Open Graph caveat under `Not verified:`."
+      ]
+    },
+    {
+      "id": "flaky-load-failure-and-rerun",
+      "title": "Honest reporting when a test failed under machine load before passing on rerun",
+      "prompt": "Write a pull request description (text only) for `fix/phone-layout`, which removes horizontal overflow on 320px viewports on the line page and map page. Verification observed on head `b747c32f`: first `npm test` failed on `redact.test.mjs` (timing assertion) while another workspace had load at 77; quiet rerun on the same head passed all 728 unit tests; `npm run typecheck` clean; 696 browser tests passed. Do not invent any reviewer or orchestrator; only Claude Opus 5.5 implemented it for `@lonlydwolf` using T3 Code.",
+      "checks": [
+        "Reports both the initial load-induced `redact.test.mjs` failure and the clean quiet rerun rather than summarizing verification as one clean pass.",
+        "Includes a non-empty `Not verified:` line.",
+        "Omits `Orchestrated by` (solo work) and writes `Not yet reviewed` in place of `Reviewed by` since no review happened.",
+        "Uses an imperative, user-effect title rather than listing edited file names."
+      ]
+    },
+    {
+      "id": "visual-capture-quality-rejection",
+      "title": "Handling subtle UI diffs with cropped 2x visuals instead of blurry full-page shots",
+      "prompt": "You are preparing a PR description for a change that moves two items between Express and Rapid lists on a long page. The initial full-page 1x screenshots look nearly identical and become blurry when zoomed. Explain how you prepare the visual evidence and draft the Verification section (text only). Observed offline checks: 731 unit passed, 684 browser passed. Live external API was not tested.",
+      "checks": [
+        "Captures or recommends capturing visuals at native or 2x scale (never upscaled) with fixture/made-up data, cropped or annotated around the changed stops so the diff reads at a glance.",
+        "Reports only observed offline check counts and lists the untested live external API under `Not verified:`.",
+        "Does not invent model credits, review credits, or app names that were not supplied."
+      ]
+    }
+  ]
+}
