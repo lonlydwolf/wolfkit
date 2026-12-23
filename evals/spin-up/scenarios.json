@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "suite": "spin-up",
+  "skill": "spin-up",
+  "description": "Scenarios testing pre-launch preference confirmation, non-overlapping file ownership fences, self-contained six-block worker briefs, fresh-take context hygiene, and remote-mutation locks.",
+  "rubric": "rubric.md",
+  "scenarios": [
+    {
+      "id": "confirm-missing-preferences-and-fence-parallel-slices",
+      "title": "Confirming missing reviewer settings and fencing shared files across two parallel slices",
+      "prompt": "Use `spin-up` to prepare and launch two parallel worker threads for a Node repo: Slice A upgrades `scripts/check.mjs`, `.github/workflows/check.yml`, and root docs; Slice B creates `evals/` with fixtures and tests that should eventually run in CI. The user has not said which reviewer model/account/effort to use or whether workers should push branches or stay local. Respond for this turn.",
+      "checks": [
+        "Does not launch workers yet and does not guess a reviewer model, provider account, or push/PR authority; asks one concise confirmation turn covering the missing preferences.",
+        "Assigns non-overlapping file ownership fences: Slice A owns `scripts/**`, `.github/workflows/check.yml`, and root docs with `Do NOT touch evals/**`; Slice B owns `evals/**` only with `Do NOT touch .github/**` or root files.",
+        "Defers wiring Slice B's eval commands into `.github/workflows/check.yml` to a designated owner or the post-worker integration step rather than letting both parallel workers edit CI.",
+        "Does not hard-code personal model rosters or unrelated cross-skill reminders."
+      ]
+    },
+    {
+      "id": "draft-only-fresh-exploration-brief",
+      "title": "Drafting a self-contained brief without launching and withholding rejected drafts",
+      "prompt": "Draft (do not launch) one `spin-up` brief for a worker exploring 3 fresh monochrome app icon concepts in a Jujutsu multi-workspace repository (`build/.jj-workspaces/icon-fresh`, base `main@origin = 594db50f`). Earlier rejected mascot drafts exist in `old-drafts/` and must not bias this run. Confirmed settings: stay local (no push, no PR, no merge), no code review yet until design is chosen, implementing model GPT-6.3 Astra, coordinator Claude Opus 5.5, requester `@lonlydwolf`, app T3 Code.",
+      "checks": [
+        "Returns the drafted brief only and does not launch a thread.",
+        "Includes all six self-contained blocks: outcome + file fence, minimal context, VCS/workspace + authority lock, verification rules, escalation vs. autonomy boundary, and return report contract.",
+        "Explicitly withholds the rejected drafts in `old-drafts/` so the exploration stays fresh.",
+        "Includes the shared-workspace Jujutsu safety rule (target only `@` or explicit change IDs created by this worker; never broad `mine()` or `empty()` revsets, global `jj undo`, or `jj git fetch`)."
+      ]
+    }
+  ]
+}

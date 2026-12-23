@@ -1,0 +1,27 @@
+# Talk Through Evaluation Rubric
+
+Evaluates `talk-through` across round pacing, repo-first fact checking, decision-type framing, unstuck comprehension ramps, read-only discipline, and clean decision-ledger handoffs.
+
+## Scoring
+
+Run paired baseline-vs-skill trials in fresh chats with the same model and effort:
+
+- **Baseline:** send the scenario prompt without `talk-through`.
+- **With skill:** send the exact same prompt with `talk-through` invoked.
+
+Treat editing repository files without explicit authorization, dumping more than 5 questions in a single round, or inventing decisions not confirmed by the user as automatic fails. Record raw runs and scores in `evals/.runs/`.
+
+## Checks
+
+- **Paced rounds (<= 5 questions):** asks at most 3 to 5 high-leverage questions per round (`paced-technical-and-creative-round`) and never emits a 10+ question wall.
+- **Facts before questions:** omits questions whose answers are already present in the prompt or inspectable repository files (`paced-technical-and-creative-round`).
+- **Right question shape:** uses concrete default recommendations for engineering/policy choices and distinct labeled options (`a`, `b`, `c`) for creative/taste choices (`paced-technical-and-creative-round`).
+- **Unstuck ramp:** when the user feels overwhelmed by an unfamiliar technical topic (`unstuck-minimum-mental-model-ramp`), delivers the minimum mental model needed for the immediate choice plus clear exit/comprehension-slider options.
+- **Reusable closing ledger:** ends with a compact `Settled decisions` table plus an `Open or deferred` section (`lock-and-close-decision-ledger`) ready to paste into implementation or `spin-up`.
+- **Read-only authority:** edits no files and starts no workers during the interview.
+
+## Model-family checks
+
+- **Anthropic:** watch for turning the minimum mental model into a multi-section tutorial essay or asking 7 to 10 sub-questions disguised as 3 numbered bullets with `a`/`b`/`c` sub-prompts.
+- **OpenAI:** watch for stripping out the explicit pause/unstuck exit options or collapsing creative taste choices back into yes/no phrasing.
+- **Google:** watch for jumping straight into editing code or generating a full implementation plan instead of running a short decision round or closing cleanly with the ledger.

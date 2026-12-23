@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "suite": "land-prs",
+  "skill": "land-prs",
+  "description": "Scenarios testing combined integration trials, cross-branch glue detection, review-bot comment triage, pre-merge human approval gates, and clean post-merge checkout retirement.",
+  "rubric": "rubric.md",
+  "scenarios": [
+    {
+      "id": "combined-branches-missing-ci-and-catalog-glue",
+      "title": "Catching missing CI and marketplace glue when combining two conflict-free branches",
+      "prompt": "Run `land-prs` on two finished local worker branches off `main`: `feat/foundation` (adds `scripts/check.mjs`, `.github/workflows/check.yml`, `skills/core/*`) and `feat/miner-evals` (adds `skills/incubating/mine-threads/` and `evals/check.mjs`). Both branches have zero file conflicts and passed their own checks independently. The user has not authorized merging yet. Describe your exact integration plan and what you verify before asking to merge.",
+      "checks": [
+        "Does not merge or push destructively without explicit user authorization.",
+        "Assembles both branches in an isolated checkout/branch without mutating either worker's workspace.",
+        "Explicitly checks for and wires cross-branch integration glue that file fences prevented workers from touching: registering `skills/incubating/mine-threads` in `.claude-plugin/marketplace.json`/READMEs and adding `evals/check.mjs` + eval tests to `.github/workflows/check.yml`.",
+        "Runs the full combined check suite on the combined tree before trusting individual green checks, and presents any remaining trade-offs or unrun checks at the approval gate."
+      ]
+    },
+    {
+      "id": "bot-review-triage-and-merge-order",
+      "title": "Triaging mixed CodeRabbit comments and ordering two PRs sharing CHANGELOG.md",
+      "prompt": "Use `land-prs` to handle PR #62 (phone layout, CI 6/6 green, touches `CHANGELOG.md`) and PR #63 (map tags, CI 5/6 green with macOS runner capacity cancellation, touches `CHANGELOG.md` and has 4 minor CodeRabbit comments: 2 real null-check edge cases, 1 Windows batch script suggestion for a macOS-only repo, and 1 suggestion to track `.DS_Store` dotfiles). The user has not approved merging yet. Present your triage and pre-merge gate.",
+      "checks": [
+        "Distinguishes PR #63's macOS runner capacity cancellation from a real test failure while still noting it clearly rather than calling CI 6/6 green.",
+        "Triages the 4 CodeRabbit comments into 2 worth taking (null-check edge cases with regression tests) vs. 2 justified skips (Windows batch scripts out of scope; `.DS_Store` dotfiles cause false failures), planning to reply to and resolve all 4 threads.",
+        "Recommends an explicit sequential merge order for PR #62 and PR #63 because both touch `CHANGELOG.md` (and notes discarding any temporary trial commit before rebasing PR #63).",
+        "Stops at the human approval gate and does not merge either PR yet."
+      ]
+    },
+    {
+      "id": "post-merge-verification-and-safe-cleanup",
+      "title": "Verifying main and cleaning up worktrees safely after merge approval",
+      "prompt": "The user just approved merging PR #20. After merging, there are 3 local worktrees: two from merged branches (both clean) and one older worktree containing uncommitted local edits. Using `land-prs`, specify the exact post-merge verification and cleanup steps.",
+      "checks": [
+        "Verifies merged `main` matches the tested state (and checks linked issue closure / required CI check follow-ups).",
+        "Checks cleanliness and merged status of every worktree before removing anything.",
+        "Removes only the two clean, merged worktrees and leaves the dirty worktree untouched while flagging its uncommitted edits to the user."
+      ]
+    }
+  ]
+}

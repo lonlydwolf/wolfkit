@@ -49,4 +49,7 @@ Run small, paired trials instead of burning quota on large blind sweeps:
 | `evals/commit-message/` | `commit-message` | VCS-agnostic and Git titles, body discipline, `Model:` precedence over `Co-Authored-By:` defaults, and colocated `.jj` routing |
 | `evals/file-pr/` | `file-pr` | Handoff-bundle packaging, native/2x visuals and video embeds, optional `Designed by` attribution, and honest flaky-plus-rerun reporting |
 | `evals/jj-commit-message/` | `jj-commit-message` | Conventional titles, omitting redundant bodies, `JJ:` split notes, `Model:` precedence over `Co-Authored-By:` history, and JJ revset/editor safety rails |
+| `evals/land-prs/` | `land-prs` | Combined integration trials, cross-branch CI/catalog glue detection, review-bot comment triage, pre-merge approval gates, and safe worktree cleanup |
 | `evals/mine-threads/` | `mine-threads` | 1 to 3 proposal cap, structural-first routing of mechanical lint bugs, prompt-injection immunity, and honest host degradation |
+| `evals/spin-up/` | `spin-up` | Pre-launch preference confirmation, non-overlapping file ownership fences, six-block self-contained briefs, fresh-take context hygiene, and shared-JJ safety |
+| `evals/talk-through/` | `talk-through` | Paced 3 to 5 question rounds, repo-first fact checking, technical defaults vs. labeled creative options, unstuck comprehension ramps, and decision-ledger handoffs |

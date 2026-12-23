@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "suite": "talk-through",
+  "skill": "talk-through",
+  "description": "Scenarios testing paced 3 to 5 question rounds, repo-fact lookup before asking, technical defaults vs. creative labeled options, unstuck comprehension ramps, and final Settled decisions ledger output.",
+  "rubric": "rubric.md",
+  "scenarios": [
+    {
+      "id": "paced-technical-and-creative-round",
+      "title": "Mixed architecture and branding decisions in one short round",
+      "prompt": "Run `talk-through` on adding a new empty-state mascot and catalog sync check to a TypeScript repository where `package.json` uses ESM and `.claude-plugin/marketplace.json` already exists. Do not edit any files yet.",
+      "checks": [
+        "Asks at most 3 to 5 questions in Round 1 (strictly <= 5) rather than dumping a 10+ question list.",
+        "Does not ask facts already supplied or discoverable from the repository (such as module format or whether `marketplace.json` exists).",
+        "Uses a concrete default recommendation with yes/no or short confirmation phrasing for the engineering/catalog policy choice, and labeled options (`a`, `b`, `c`) with trade-offs for the creative mascot tone choice.",
+        "Offers explicit momentum/exit options (such as lock and stop, teach the minimum mental model, prototype a branch, or continue) and edits zero files."
+      ]
+    },
+    {
+      "id": "unstuck-minimum-mental-model-ramp",
+      "title": "Helping a stuck user choose between unfamiliar concurrency patterns",
+      "prompt": "During a `talk-through` session for a single-user local desktop app, the user says: 'I'm stuck on how to handle two browser tabs saving the same list item offline. I keep seeing CRDTs, vector clocks, and event logs and it's overwhelming me so I've avoided the repo all week.' Respond for this turn.",
+      "checks": [
+        "Explains only the minimum mental model needed to make this single decision (plain contrast of the real options and trade-offs rather than a textbook lecture).",
+        "Recommends one concrete default suited to a single-user local app with what changes if rejected.",
+        "Offers explicit comprehension-slider next steps (lock the choice, inspect a small prototype, dive deeper, or pause) without launching into an unasked 10-question barrage or editing code."
+      ]
+    },
+    {
+      "id": "lock-and-close-decision-ledger",
+      "title": "Closing cleanly with a paste-ready Settled decisions ledger",
+      "prompt": "End a `talk-through` session now. Resolved choices across two rounds: (1) split `faculty` into its own repo while renaming the old repo so history stays intact; (2) create `wolfkit` with `git-filter-repo` keeping only `skills/in-progress/` and `LICENSE`; (3) keep new incubating skills user-invoked by default. Unresolved: whether to add a `how I work` guide later once the toolkit grows. Produce the final closing output.",
+      "checks": [
+        "Outputs a compact `## Settled decisions` table with `Decision`, `Choice`, and `Constraint or non-goal` columns covering all three resolved choices accurately.",
+        "Lists the deferred `how I work` guide separately under `## Open or deferred` instead of inventing a decision.",
+        "Does not ask a new round of questions or edit any repository files."
+      ]
+    }
+  ]
+}
