@@ -48,7 +48,7 @@ Wait for explicit user authorization before merging.
 
 ## 5. Merge in order, verify `main`, and clean up
 
-1. Merge one PR at a time in dependency/conflict order. If a later PR develops a conflict after an earlier merge, rebase it onto updated `main`, re-verify checks on the new head, and wait for green CI before merging.
+1. Merge one PR at a time in dependency/conflict order, pinning each merge to the exact reviewed and approved head SHA (re-check the PR head right before merging and pass the head-SHA guard supported by your merge tool, such as an expected-head-SHA parameter or `--match-head-commit`; stop if the head moved). If a later PR develops a conflict after an earlier merge, rebase it onto updated `main`, re-verify checks on the new head, wait for green CI, and pin the merge to that verified head SHA.
 2. Confirm updated `main` matches the tested state and that linked issues closed as expected.
 3. Before removing any worker or temporary worktree/workspace, verify it has no uncommitted or unmerged tracked changes **and** inspect its gitignored files (for example `git status --ignored --short` or known artifact folders such as `.runs/` or scratch outputs). Keep or move any non-reproducible ignored artifacts (or flag them and wait for the user) before deleting the directory, because `git worktree remove` and directory cleanup delete ignored files without warning. Only then retire clean, merged checkouts (`git worktree remove` or `jj workspace forget` + directory removal) and note any post-merge repo settings to update (such as marking a new CI job as a required check).
 
