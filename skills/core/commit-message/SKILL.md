@@ -69,4 +69,4 @@ Model: Claude Opus 5.5
 
 - **Committing during implementation.** When the task includes committing, pass the message non-interactively with `git commit -m ...` (or `-F`) and omit host-default `--trailer "Co-authored-by: ..."` flags. Verify with `git status` and `git log -1` and continue the task. A request for message text alone does not authorize a commit. Leave pushing to a separate request.
 - **Drafting from a supplied diff or asked only for text.** Output only the commit message, with no preface, code fences, or explanation. If a split suggestion or missing reason must be flagged to the author, place it on `# ` comment lines after the message when drafting for `git commit --edit` (Git strips `#` lines on save), or note it in your reply only when raw message text alone was not requested.
-- **Updating an existing commit message.** Only amend an unpublished commit when explicitly asked (`git commit --amend -m ...`), show the result, and do not push.
+- **Updating an existing commit message.** Only amend an unpublished commit when explicitly asked (`git commit --amend --only -m ...` so staged files are not silently folded in), show the result, and do not push.

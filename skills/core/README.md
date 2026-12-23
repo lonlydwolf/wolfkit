@@ -38,35 +38,37 @@ Invoke `at-a-glance` with a task to format one reply, or with `on` and `off` to 
 
 `jj-commit-message` keeps the shared Title, Body, and Attribution sections from [commit-message](commit-message/SKILL.md) inline (verified by [scripts/check.mjs](../../scripts/check.mjs)), so it works without tools (`--tools ""`) and when installed standalone.
 
-To draft a description without an interactive agent session, pin the target revision to one non-divergent `change_id`, capture recent titles, existing notes, and the diff before invoking the model, reject drafts with no non-whitespace non-`JJ:` text, and hand the result to `jj describe --stdin --editor`. That opens the draft in your editor, and `jj` drops `JJ:` notes when you save. With Claude Code in Bash, for example:
+To draft a description without an interactive agent session, pin the target revision to one non-divergent `change_id`, capture recent titles, existing notes, and the diff before invoking the model, reject drafts with no non-whitespace non-`JJ:` text, and hand the result to `jj describe --stdin --editor`. That opens the draft in your editor, and `jj` drops `JJ:` notes when you save. With Claude Code (wrapped in a subshell so it is safe to run interactively or inside a shell function), for example:
 
 ```sh
-set -euo pipefail
-rev="@"
-id="$(jj log --no-graph -r "$rev" -T 'change_id ++ "\n"')"
-case "$id" in
-  "") echo "jj msg: $rev matches no change" >&2; exit 1 ;;
-  *$'\n'*) echo "jj msg: $rev matches more than one change; name exactly one" >&2; exit 1 ;;
-esac
-id="change_id($id)"
-[ "$(jj log --no-graph -r "$id" -T '"x"')" = x ] || { echo "jj msg: change $rev is divergent or hidden" >&2; exit 1; }
-diff="$(jj diff -r "$id" --git)"
-[ -n "$diff" ] || { echo "jj msg: change $rev has no diff to describe" >&2; exit 1; }
-titles="$(jj log --no-graph -r "ancestors($id, 12) ~ ($id)" -T 'description.first_line() ++ "\n"')"
-existing="$(jj log --no-graph -r "$id" -T description)"
-draft="$({
-  echo "Recent titles in this repository:"
-  printf '%s\n' "$titles"
-  echo
-  echo "The description the change has now (my notes, if any):"
-  printf '%s\n' "$existing"
-  echo
-  echo "The diff:"
-  printf '%s\n' "$diff"
-} | claude -p --tools "" --no-session-persistence "/jj-commit-message I wrote this change myself. The diff is on standard input.")"
-printf '%s\n' "$draft" | grep -vE '^[[:space:]]*($|JJ:)' >/dev/null \
-  || { echo "jj msg: draft has no description text" >&2; exit 1; }
-printf '%s\n' "$draft" | jj describe -r "$id" --stdin --editor
+(
+  set -euo pipefail
+  rev="@"
+  id="$(jj log --no-graph -r "$rev" -T 'change_id ++ "\n"')"
+  case "$id" in
+    "") echo "jj msg: $rev matches no change" >&2; exit 1 ;;
+    *$'\n'*) echo "jj msg: $rev matches more than one change; name exactly one" >&2; exit 1 ;;
+  esac
+  id="change_id($id)"
+  [ "$(jj log --no-graph -r "$id" -T '"x"')" = x ] || { echo "jj msg: change $rev is divergent or hidden" >&2; exit 1; }
+  diff="$(jj diff -r "$id" --git)"
+  [ -n "$diff" ] || { echo "jj msg: change $rev has no diff to describe" >&2; exit 1; }
+  titles="$(jj log --no-graph -r "ancestors($id, 12) ~ ($id)" -T 'description.first_line() ++ "\n"')"
+  existing="$(jj log --no-graph -r "$id" -T description)"
+  draft="$({
+    echo "Recent titles in this repository:"
+    printf '%s\n' "$titles"
+    echo
+    echo "The description the change has now (my notes, if any):"
+    printf '%s\n' "$existing"
+    echo
+    echo "The diff:"
+    printf '%s\n' "$diff"
+  } | claude -p --tools "" --no-session-persistence "/jj-commit-message I wrote this change myself. The diff is on standard input.")"
+  printf '%s\n' "$draft" | grep -vE '^[[:space:]]*($|JJ:)' >/dev/null \
+    || { echo "jj msg: draft has no description text" >&2; exit 1; }
+  printf '%s\n' "$draft" | jj describe -r "$id" --stdin --editor
+)
 ```
 
 Wrap this in a `jj` alias or shell function of your own. The skill must be installed where the agent looks for skills.
