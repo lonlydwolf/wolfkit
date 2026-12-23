@@ -50,7 +50,10 @@ To draft a description without an interactive agent session, pin the target revi
     *$'\n'*) echo "jj msg: $rev matches more than one change; name exactly one" >&2; exit 1 ;;
   esac
   id="change_id($id)"
-  [ "$(jj log --no-graph -r "$id" -T '"x"')" = x ] || { echo "jj msg: change $rev is divergent or hidden" >&2; exit 1; }
+  cid="$(jj log --no-graph -r "$id" -T 'commit_id ++ "\n"')"
+  case "$cid" in
+    ""|*$'\n'*) echo "jj msg: change $rev is divergent or hidden" >&2; exit 1 ;;
+  esac
   diff="$(jj diff -r "$id" --git)"
   [ -n "$diff" ] || { echo "jj msg: change $rev has no diff to describe" >&2; exit 1; }
   titles="$(jj log --no-graph -r "ancestors($id, 12) ~ ($id)" -T 'description.first_line() ++ "\n"')"
@@ -67,6 +70,8 @@ To draft a description without an interactive agent session, pin the target revi
   } | claude -p --tools "" --no-session-persistence "/jj-commit-message I wrote this change myself. The diff is on standard input.")"
   printf '%s\n' "$draft" | grep -vE '^[[:space:]]*($|JJ:)' >/dev/null \
     || { echo "jj msg: draft has no description text" >&2; exit 1; }
+  [ "$(jj log --no-graph -r "$id" -T 'commit_id ++ "\n"')" = "$cid" ] \
+    || { echo "jj msg: change $rev changed or diverged while drafting" >&2; exit 1; }
   printf '%s\n' "$draft" | jj describe -r "$id" --stdin --editor
 )
 ```

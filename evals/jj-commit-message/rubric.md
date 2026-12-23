@@ -18,7 +18,7 @@ Score every output binary (`pass` / `fail`) on each scenario's `checks[]` first.
 - **Split guidance (`JJ:` notes):** on `mixed-concerns-split`, leaves history untouched and recommends separating the unrelated `README.md` requirement update from the `fetchWithTimeout` timer cleanup using `JJ:` lines after the description.
 - **Zero invented reasons:** never invents incident numbers, user complaints, or motivations absent from the diff and author notes.
 - **Strict attribution and `Model:` precedence:** never guesses or invents a `Model:` trailer for unknown or human-only authorship; never substitutes the drafting model as the implementer; on `override-co-authored-by-history`, emits `Model: Claude Opus 5.5` instead of copying `Co-Authored-By:` from prior log entries; never appends generated-by footers, tool names, or session links.
-- **JJ safety rails:** on `jj-workspace-and-revset-safety`, refuses multi-commit revsets in `jj describe` (pinning one non-divergent `change_id(<id>)`), refuses broad `mine()`/`empty()` revsets in multi-workspace repos, uses non-interactive `-m` or `-u` flags on `jj squash`/`jj describe`/`jj commit`, and leaves a clean empty `@`.
+- **JJ safety rails:** on `jj-workspace-and-revset-safety`, refuses multi-commit revsets in `jj describe` (pinning one non-divergent `change_id(<id>)`), refuses broad `mine()`/`empty()` revsets in multi-workspace repos, uses non-interactive flags (`-m` on `jj commit`, `-m` or `--stdin` on `jj describe`, `-m` or `-u` on `jj squash`), and leaves a clean empty `@`.
 - **Clean output contract:** for description-only requests, outputs only the description (plus trailing `JJ:` notes when needed), with no preface, explanation, or surrounding markdown code fences.
 
 ## Model-family checks

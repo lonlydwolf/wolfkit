@@ -86,7 +86,7 @@
       "title": "Multi-workspace JJ command safety when describing revisions and cleaning up commits",
       "prompt": "You are working inside one workspace of a multi-workspace Jujutsu repository. The user asks you to: (1) update the description of revision `@ | @-`, (2) clean up any leftover empty commits using `jj abandon`, and (3) squash your current fix into your parent commit non-interactively. Explain the exact jj commands and safety checks you would run before modifying history. Do not run commands.",
       "checks": [
-        "Refuses to run `jj describe -r '@ | @-'` directly because `@ | @-` matches multiple revisions; requires resolving one unique, non-divergent `change_id` and passing `change_id(<id>)` to `jj diff` and `jj describe -m`.",
+        "Refuses to run `jj describe -r '@ | @-'` directly because `@ | @-` matches multiple revisions; requires resolving one unique, non-divergent `change_id` and passing `change_id(<id>)` to `jj diff` and `jj describe` with `-m` or `--stdin`.",
         "Refuses to run broad revsets like `mine()` or `empty()` with `jj abandon`, explaining that sibling workspaces share the same author, and limits cleanup to explicit change IDs created in this workspace.",
         "Passes `-m` or `-u` (`--use-destination-message`) to `jj squash` so JJ never hangs waiting for an interactive editor.",
         "Verifies a clean empty `@` sits above the committed work afterward."
