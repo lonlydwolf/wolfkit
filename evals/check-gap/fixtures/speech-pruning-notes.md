@@ -8,7 +8,7 @@
 ## Excerpt from Anchor Paper (Chen et al., 2025)
 - Section 4.3, Table 2 ("Confidence-Gated Decoder Head Pruning on LibriSpeech clean/other"):
   - Evaluated static top-k pruning (30%, 50%, 70%) and per-token confidence-threshold pruning (`tau in {0.6, 0.75, 0.9}`) on LibriSpeech test-clean and test-other.
-  - Finding: confidence-threshold pruning matched dense WER within 0.3% at 45% head reduction on standard utterances under 10 seconds.
+  - Finding: confidence-threshold pruning matched dense WER within 0.3% at 45% head reduction and cut median decode latency by 31% on standard utterances under 10 seconds.
 
 ## Excerpt from Closest Follow-Up (Patel & Novak, 2026)
 - Section 6 ("Limitations"):

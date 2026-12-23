@@ -5,23 +5,23 @@
 - Split guarantee: Strict rolling temporal split with zero future information leakage into training statistics.
 - Reported pilot claim: README notes "Prophet baseline is implemented and ready for head-to-head GPU comparison."
 
-## `prepare.py` (lines 20 to 34)
+## `prepare.py` (lines 24 to 31)
 ```python
-def build_splits(csv_path: str):
-    df = pd.read_csv(csv_path)
-    # Line 27: global normalization computed before temporal split
-    df["load_norm"] = (df["load_mw"] - df["load_mw"].mean()) / df["load_mw"].std()
-    train = df[df["timestamp"] < "2025-07-01"]
-    val = df[(df["timestamp"] >= "2025-07-01") & (df["timestamp"] < "2025-10-01")]
-    test = df[df["timestamp"] >= "2025-10-01"]
-    return train, val, test
+24| def build_splits(csv_path: str):
+25|     df = pd.read_csv(csv_path)
+26|     # Global normalization computed before temporal split
+27|     df["load_norm"] = (df["load_mw"] - df["load_mw"].mean()) / df["load_mw"].std()
+28|     train = df[df["timestamp"] < "2025-07-01"]
+29|     val = df[(df["timestamp"] >= "2025-07-01") & (df["timestamp"] < "2025-10-01")]
+30|     test = df[df["timestamp"] >= "2025-10-01"]
+31|     return train, val, test
 ```
 
-## `models/prophet_baseline.py` (lines 8 to 16)
+## `models/prophet_baseline.py` (lines 10 to 12)
 ```python
-def predict_prophet(history_24h: list[float]) -> list[float]:
-    # Line 12: TODO: wire real prophet fit; naive persistence for now
-    return list(history_24h)
+10| def predict_prophet(history_24h: list[float]) -> list[float]:
+11|     # TODO: wire real prophet fit; naive persistence for now
+12|     return list(history_24h)
 ```
 
 ## `data/regions.json` (read-only summary)

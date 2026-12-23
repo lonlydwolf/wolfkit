@@ -64,7 +64,8 @@ Better:
 > **Blocked for GPU runs: patient-level leakage invalidates validation scores and the calibrated baseline is a stub.** Fix F1 and F2 before spending compute.
 >
 > **F1 [study-breaking] Data leakage (`splits/make_splits.py:44`, `reproduced`)**
-> - **What happens:** The split shuffles individual encounter rows instead of grouping by `patient_id`. A read-only CSV check shows 38% of validation patients also appear in train.
+> - **What happens:** The split shuffles individual encounter rows instead of grouping by `patient_id`.
+> - **Evidence:** `python3 -c "import pandas as pd; df=pd.read_csv('data/encounters.csv'); tr=set(df[df.split=='train'].patient_id); va=set(df[df.split=='val'].patient_id); print(f'overlap={len(tr&va)}/{len(va)} ({len(tr&va)/len(va):.1%})')"` -> `overlap=76/200 (38.0%)`.
 > - **What to fix:** Group splits strictly by `patient_id` and re-verify zero overlap on CPU before training.
 >
 > **F2 [study-breaking] Stubbed baseline (`baselines/calibrated.py:19`, `traced`)**

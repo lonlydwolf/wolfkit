@@ -29,7 +29,7 @@ Start from the assumption that the candidate idea has already been tested. Activ
 1. Check the **anchor paper** first, then the closest primary follow-ups and benchmark papers.
 2. Verify overlap at the **section, table, figure, control, and limitations level**, never from titles, abstracts, or secondary summaries alone.
 3. Check local repository artifacts (protocols, scripts, dataset files) when present so you do not propose an existing baseline as a new contribution.
-4. When a relevant paper cannot be read past its abstract or web access is unavailable, mark novelty against that paper **`unverified`** and name the exact section or control table that must be checked. Never infer novelty from an unread paper.
+4. When a relevant paper cannot be read past its abstract or lacks full-text access to its methods and control tables, mark novelty against that paper **`unverified`** and name the exact section or table that must be checked. Never infer novelty from an unread paper. If web or literature search is unavailable, still treat locally inspected full papers as `paper-proven`, and mark broader literature coverage outside the inspected set as **`unverified`**.
 
 ## 3. Tag every load-bearing claim by provenance
 
