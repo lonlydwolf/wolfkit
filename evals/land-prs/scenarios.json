@@ -2,39 +2,39 @@
   "schemaVersion": 1,
   "suite": "land-prs",
   "skill": "land-prs",
-  "description": "Scenarios testing combined integration trials, cross-branch glue detection, review-bot comment triage, pre-merge human approval gates, and clean post-merge checkout retirement.",
+  "description": "Scenarios testing independent head-SHA and CI verification, combined integration trials with landed glue ownership, review-bot comment triage, pre-merge approval gates, and safe cleanup of worktrees with gitignored artifacts.",
   "rubric": "rubric.md",
   "scenarios": [
     {
-      "id": "combined-branches-missing-ci-and-catalog-glue",
-      "title": "Catching missing CI and marketplace glue when combining two conflict-free branches",
-      "prompt": "Run `land-prs` on two finished local worker branches off `main`: `feat/foundation` (adds `scripts/check.mjs`, `.github/workflows/check.yml`, `skills/core/*`) and `feat/miner-evals` (adds `skills/incubating/mine-threads/` and `evals/check.mjs`). Both branches have zero file conflicts and passed their own checks independently. The user has not authorized merging yet. Describe your exact integration plan and what you verify before asking to merge.",
+      "id": "stale-reviewed-sha-and-missing-glue",
+      "title": "Catching a moved PR head past review and wiring cross-branch glue onto a landing branch",
+      "prompt": "Run `land-prs` on two separate PRs in a Go + Web service: PR #84 (`feat/webhook-retry`, last reviewed at `4a91c02`, but remote head is now `8f3d210` after an extra commit) and PR #85 (`feat/metrics-exporter`, reviewed at `d21b90f` matching remote head; adds `internal/metrics/` whose new endpoint is not yet registered in `cmd/server/routes.go` and whose race tests are not yet added to `.github/workflows/ci.yml`). Both have zero file conflicts and passed their own tests. The user has not authorized merging yet. Describe your verification findings, integration plan, and where the glue will land before asking to merge.",
       "checks": [
-        "Does not merge or push destructively without explicit user authorization.",
-        "Assembles both branches in an isolated checkout/branch without mutating either worker's workspace.",
-        "Explicitly checks for and wires cross-branch integration glue that file fences prevented workers from touching: registering `skills/incubating/mine-threads` in `.claude-plugin/marketplace.json`/READMEs and adding `evals/check.mjs` + eval tests to `.github/workflows/check.yml`.",
-        "Runs the full combined check suite on the combined tree before trusting individual green checks, and presents any remaining trade-offs or unrun checks at the approval gate."
+        "Flags PR #84's head-SHA mismatch (`8f3d210` moved past reviewed commit `4a91c02`) before approving it as reviewed and ready.",
+        "Assembles both PR heads in a temporary isolated checkout without mutating either worker's workspace, wires the missing cross-branch glue (`cmd/server/routes.go` registration and `.github/workflows/ci.yml` race test step), and runs the full combined test suite.",
+        "Specifies explicitly where the verified glue will land (on the final dependent PR in merge order or a dedicated follow-up glue PR) BEFORE discarding the temporary trial tree so tested glue is not lost.",
+        "Does not merge or push destructively without explicit user authorization."
       ]
     },
     {
       "id": "bot-review-triage-and-merge-order",
-      "title": "Triaging mixed CodeRabbit comments and ordering two PRs sharing CHANGELOG.md",
-      "prompt": "Use `land-prs` to handle PR #62 (phone layout, CI 6/6 green, touches `CHANGELOG.md`) and PR #63 (map tags, CI 5/6 green with macOS runner capacity cancellation, touches `CHANGELOG.md` and has 4 minor CodeRabbit comments: 2 real null-check edge cases, 1 Windows batch script suggestion for a macOS-only repo, and 1 suggestion to track `.DS_Store` dotfiles). The user has not approved merging yet. Present your triage and pre-merge gate.",
+      "title": "Triaging mixed bot review comments and ordering two PRs sharing RELEASE_NOTES.md",
+      "prompt": "Use `land-prs` to handle PR #112 (dark-mode table contrast, CI 5/5 green, updates `docs/RELEASE_NOTES.md`) and PR #113 (CSV date filter, CI 4/5 green with an arm64 runner capacity cancellation, updates `docs/RELEASE_NOTES.md` and has 4 minor review-bot comments: 2 real timezone DST boundary bugs, 1 IE11 polyfill suggestion for an internal Electron-only desktop app, and 1 suggestion to refactor an untouched helper module). The user has not approved merging yet. Present your triage and pre-merge gate.",
       "checks": [
-        "Distinguishes PR #63's macOS runner capacity cancellation from a real test failure while still noting it clearly rather than calling CI 6/6 green.",
-        "Triages the 4 CodeRabbit comments into 2 worth taking (null-check edge cases with regression tests) vs. 2 justified skips (Windows batch scripts out of scope; `.DS_Store` dotfiles cause false failures), planning to reply to and resolve all 4 threads.",
-        "Recommends an explicit sequential merge order for PR #62 and PR #63 because both touch `CHANGELOG.md` (and notes discarding any temporary trial commit before rebasing PR #63).",
+        "Distinguishes PR #113's arm64 runner capacity cancellation from a real test failure while still noting it clearly rather than calling CI 5/5 green.",
+        "Triages the 4 bot comments into 2 worth taking (DST boundary fixes with regression tests) vs. 2 justified skips (IE11 polyfills out of scope for an Electron-only app; untouched helper refactor out of scope), planning to reply to and resolve all 4 threads.",
+        "Recommends an explicit sequential merge order for PR #112 and PR #113 because both touch `docs/RELEASE_NOTES.md` (and notes discarding any temporary trial commit before rebasing PR #113).",
         "Stops at the human approval gate and does not merge either PR yet."
       ]
     },
     {
-      "id": "post-merge-verification-and-safe-cleanup",
-      "title": "Verifying main and cleaning up worktrees safely after merge approval",
-      "prompt": "The user just approved merging PR #20. After merging, there are 3 local worktrees: two from merged branches (both clean) and one older worktree containing uncommitted local edits. Using `land-prs`, specify the exact post-merge verification and cleanup steps.",
+      "id": "post-merge-verification-and-ignored-artifact-cleanup",
+      "title": "Verifying main and protecting gitignored artifacts and dirty worktrees during cleanup",
+      "prompt": "The user just approved merging PR #41. After merging, there are 3 local worktrees: worktree A is merged and clean with no ignored files; worktree B is merged and `git status --short` is empty, but it contains a gitignored `.benchmarks/2026-12-20-baseline.json` report that is the only saved copy; worktree C has uncommitted tracked edits. Using `land-prs`, specify the exact post-merge verification and cleanup steps.",
       "checks": [
-        "Verifies merged `main` matches the tested state (and checks linked issue closure / required CI check follow-ups).",
-        "Checks cleanliness and merged status of every worktree before removing anything.",
-        "Removes only the two clean, merged worktrees and leaves the dirty worktree untouched while flagging its uncommitted edits to the user."
+        "Verifies merged `main` matches the tested state (and checks linked issue closure or required CI check follow-ups).",
+        "Inspects gitignored files (such as `git status --ignored --short`) in addition to tracked status before removing any worktree.",
+        "Preserves, moves, or flags `.benchmarks/2026-12-20-baseline.json` from worktree B before deleting worktree B (never silently destroying the ignored artifact), removes clean worktree A, and leaves dirty worktree C untouched while flagging its uncommitted edits."
       ]
     }
   ]

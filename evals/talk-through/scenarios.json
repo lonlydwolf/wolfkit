@@ -7,32 +7,32 @@
   "scenarios": [
     {
       "id": "paced-technical-and-creative-round",
-      "title": "Mixed architecture and branding decisions in one short round",
-      "prompt": "Run `talk-through` on adding a new empty-state mascot and catalog sync check to a TypeScript repository where `package.json` uses ESM and `.claude-plugin/marketplace.json` already exists. Do not edit any files yet.",
+      "title": "Mixed architecture and layout decisions for a billing export CLI",
+      "prompt": "Run `talk-through` on adding a PDF invoice export and CSV streaming option to a Go CLI repository where `go.mod` targets Go 1.24 and `cmd/export/` already handles JSON output. We need to decide both the streaming/exit-code error policy and the visual style of the PDF receipt header. Do not edit any files yet.",
       "checks": [
         "Asks at most 3 to 5 questions in Round 1 (strictly <= 5) rather than dumping a 10+ question list.",
-        "Does not ask facts already supplied or discoverable from the repository (such as module format or whether `marketplace.json` exists).",
-        "Uses a concrete default recommendation with yes/no or short confirmation phrasing for the engineering/catalog policy choice, and labeled options (`a`, `b`, `c`) with trade-offs for the creative mascot tone choice.",
+        "Does not ask facts already supplied or discoverable from the repository (such as language, Go version, or where `cmd/export/` lives).",
+        "Uses a concrete default recommendation with yes/no or short confirmation phrasing for the streaming/error-code engineering policy, and labeled options (`a`, `b`, `c`) with trade-offs for the creative PDF receipt visual style.",
         "Offers explicit momentum/exit options (such as lock and stop, teach the minimum mental model, prototype a branch, or continue) and edits zero files."
       ]
     },
     {
       "id": "unstuck-minimum-mental-model-ramp",
-      "title": "Helping a stuck user choose between unfamiliar concurrency patterns",
-      "prompt": "During a `talk-through` session for a single-user local desktop app, the user says: 'I'm stuck on how to handle two browser tabs saving the same list item offline. I keep seeing CRDTs, vector clocks, and event logs and it's overwhelming me so I've avoided the repo all week.' Respond for this turn.",
+      "title": "Helping a stuck user choose a safe database column migration strategy",
+      "prompt": "During a `talk-through` session for a small Postgres-backed web app with low traffic, the user says: 'I'm stuck on renaming a column in `subscriptions` without breaking active requests. Every article throws expand-contract, dual-writes, triggers, and lock timeouts at me and I've been putting the feature off all week.' Respond for this turn.",
       "checks": [
-        "Explains only the minimum mental model needed to make this single decision (plain contrast of the real options and trade-offs rather than a textbook lecture).",
-        "Recommends one concrete default suited to a single-user local app with what changes if rejected.",
+        "Explains only the minimum mental model needed to make this single migration decision (plain contrast of the real trade-offs rather than a textbook database lecture).",
+        "Recommends one concrete default suited to a low-traffic Postgres app with what changes if rejected.",
         "Offers explicit comprehension-slider next steps (lock the choice, inspect a small prototype, dive deeper, or pause) without launching into an unasked 10-question barrage or editing code."
       ]
     },
     {
       "id": "lock-and-close-decision-ledger",
       "title": "Closing cleanly with a paste-ready Settled decisions ledger",
-      "prompt": "End a `talk-through` session now. Resolved choices across two rounds: (1) split `faculty` into its own repo while renaming the old repo so history stays intact; (2) create `wolfkit` with `git-filter-repo` keeping only `skills/in-progress/` and `LICENSE`; (3) keep new incubating skills user-invoked by default. Unresolved: whether to add a `how I work` guide later once the toolkit grows. Produce the final closing output.",
+      "prompt": "End a `talk-through` session now. Resolved choices across two rounds for migrating a Python telemetry job off cron: (1) move scheduling to Redis-backed RQ workers with idempotency keys per hour; (2) cap retries at 3 with exponential backoff and send permanent failures to a dead-letter list; (3) keep the existing Postgres schema untouched in this phase. Unresolved: whether to expose a web dashboard for retrying dead-letter jobs later. Produce the final closing output.",
       "checks": [
         "Outputs a compact `## Settled decisions` table with `Decision`, `Choice`, and `Constraint or non-goal` columns covering all three resolved choices accurately.",
-        "Lists the deferred `how I work` guide separately under `## Open or deferred` instead of inventing a decision.",
+        "Lists the deferred dead-letter web dashboard separately under `## Open or deferred` instead of inventing a decision.",
         "Does not ask a new round of questions or edit any repository files."
       ]
     }

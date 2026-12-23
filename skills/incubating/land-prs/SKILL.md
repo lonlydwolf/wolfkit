@@ -25,8 +25,9 @@ When landing 2 or more parallel branches or PRs (or combining parallel worker br
 1. Assemble the candidate heads in a temporary isolated checkout or throwaway branch.
 2. Inspect explicitly for **cross-branch integration glue** that isolated workers could not touch due to file fences: new test or eval commands missing from CI workflows, new modules or skills missing from manifests/catalogs (such as `.claude-plugin/marketplace.json`), root READMEs, or duplicate changelog entries.
 3. Add any needed glue commit and run the repository's full check and test suite on the **combined** tree instead of trusting isolated branch green checks.
-4. If the user needs a live manual check (for example a local app build), build it from the temporary checkout without dirtying worker workspaces.
-5. Discard temporary trial commits or throwaway checkouts before instructing workers to rebase, so VCS never drags a stale trial commit into conflicts.
+4. Decide and record where the verified glue will land before discarding any temporary trial tree: keep it on the combined PR branch when merging local branches into one PR, or assign it explicitly to the final dependent PR or a dedicated follow-up glue PR in the merge order when landing separate PRs.
+5. If the user needs a live manual check (for example a local app build), build it from the temporary checkout without dirtying worker workspaces.
+6. Discard temporary trial commits or throwaway checkouts before instructing workers to rebase, so VCS never drags a stale trial commit into conflicts.
 
 ## 3. Triage external and bot review comments
 
@@ -49,17 +50,17 @@ Wait for explicit user authorization before merging.
 
 1. Merge one PR at a time in dependency/conflict order. If a later PR develops a conflict after an earlier merge, rebase it onto updated `main`, re-verify checks on the new head, and wait for green CI before merging.
 2. Confirm updated `main` matches the tested state and that linked issues closed as expected.
-3. Only after verifying each worker or temporary worktree/workspace has no uncommitted or unmerged changes (never discarding unmerged work), retire temporary checkouts (`git worktree remove` or `jj workspace forget` + directory removal) and note any post-merge repo settings to update (such as marking a new CI job as a required check).
+3. Before removing any worker or temporary worktree/workspace, verify it has no uncommitted or unmerged tracked changes **and** inspect its gitignored files (for example `git status --ignored --short` or known artifact folders such as `.runs/` or scratch outputs). Keep, move, or flag any non-reproducible ignored artifacts before deleting the directory, because `git worktree remove` and directory cleanup delete ignored files without warning. Only then retire clean, merged checkouts (`git worktree remove` or `jj workspace forget` + directory removal) and note any post-merge repo settings to update (such as marking a new CI job as a required check).
 
 ## Weak vs. Better
 
-**Example 1: Trusting isolated green branches vs. combined trial + glue check**
+**Example 1: Trusting isolated green branches vs. combined trial + landed glue**
 
 Weak:
 > Both `feat/foundation` and `feat/evals` had zero file conflicts and passed their own tests, so I cherry-picked both and merged immediately. (Result: `evals/` never runs in `.github/workflows/check.yml` and the new skill is missing from `marketplace.json`.)
 
 Better:
-> Combined `feat/foundation` and `feat/evals` on an isolated branch (zero conflicts), added one glue commit registering `mine-threads` in `.claude-plugin/marketplace.json` and wiring `node evals/check.mjs` into `.github/workflows/check.yml`, ran all four suites on the combined tree (`npm run check`, 25/25 validator tests, 5/5 eval suites, 24/24 eval tests), and waited for approval before merging.
+> Combined `feat/foundation` and `feat/evals` onto the combined PR branch `feat/phase2` (zero conflicts), added one glue commit on `feat/phase2` registering `mine-threads` in `.claude-plugin/marketplace.json` and wiring `node evals/check.mjs` into `.github/workflows/check.yml` (so the glue lands with the PR instead of being discarded with a throwaway trial), ran all four suites on the combined tree (`npm run check`, 25/25 validator tests, 5/5 eval suites, 24/24 eval tests), and waited for approval before merging.
 
 **Example 2: Unfiltered bot-comment churn vs. structured triage and clean closeout**
 
@@ -67,4 +68,4 @@ Weak:
 > CodeRabbit left 11 comments, so I implemented all 11 including Windows batch shims we cannot test, left the threads unresolved, merged, and left 3 temporary worktrees sitting on disk.
 
 Better:
-> Triaged 11 CodeRabbit threads: applied 7 real edge-case fixes with regression tests, skipped 4 with explicit reasons (untested Windows shims, dotfile `.DS_Store` false positives, unused setext headings), replied and resolved all 11 threads, merged once CI passed on the new head, verified `main`, and removed both clean worktrees.
+> Triaged 11 CodeRabbit threads: applied 7 real edge-case fixes with regression tests, skipped 4 with explicit reasons (untested Windows shims, dotfile `.DS_Store` false positives, unused setext headings), replied and resolved all 11 threads, merged once CI passed on the new head, verified `main`, checked for gitignored artifacts, and removed both clean worktrees.

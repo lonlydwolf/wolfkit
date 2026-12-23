@@ -43,10 +43,15 @@ Better:
 > - **Worker A (`feat/foundation`):** owns `scripts/**`, `.github/workflows/check.yml`, root docs. **Do NOT touch** `evals/**`. No push or PR.
 > - **Worker B (`feat/evals`):** owns `evals/**` only. **Do NOT touch** `scripts/**`, `.github/**`, or root docs; report exact CI commands for the integration pass. No push or PR.
 
-**Example 2: Bloated history dump vs. minimal self-contained context**
+**Example 2: Bloated history dump vs. compact six-block brief with fresh-take hygiene**
 
 Weak:
 > Here are 4 rejected drafts and our whole chat log. Make something better, push a branch, and merge it once tests pass.
 
 Better:
-> **Goal:** produce 3 distinct monochrome icon directions matching `docs/brand-constraints.md` in a scratch directory outside the repository (such as `/tmp/icon-concepts/`) or in a confirmed gitignored path. Rejected earlier drafts are intentionally withheld so this exploration stays fresh. **Authority:** local only, do not push or open a PR. **Return:** artifact paths, trade-off table, and any unresolved spec ambiguity.
+> - **Outcome & fence:** Produce 3 distinct monochrome icon directions matching `docs/brand-constraints.md` inside `/tmp/icon-concepts/` (outside the repo). **Do NOT touch** tracked files under `src/` or `assets/`; report any spec gaps as follow-ups.
+> - **Context:** Read only `docs/brand-constraints.md`; rejected earlier drafts are intentionally withheld so this exploration stays fresh.
+> - **VCS & authority:** Work in `build/.jj-workspaces/icon-fresh` off `main@origin` (`594db50f`, bookmark `exp/icon-fresh`). Stay local only (no push, PR, or merge). In this shared JJ repo, touch only `@` or your own change IDs (never `mine()`/`empty()` revsets, `jj undo`, or `jj git fetch`).
+> - **Verification:** Render each icon at 16px, 32px, and 128px and verify SVG validity; avoid overlapping heavy browser suites if sibling workspaces are active.
+> - **Escalation:** Choose visual proportions independently; pause and escalate only if `docs/brand-constraints.md` contradicts itself.
+> - **Review & return:** No code review yet until one direction is picked (author: Model A, coordinator: Model B, requester: `@owner`, app: T3 Code). Return bookmark/head SHA, artifact paths, checks run vs. not checked, trade-off table, and open spec questions.
