@@ -6,6 +6,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseDocument } from 'yaml';
 
 const EM_DASH = '\u2014';
+const SHARED_COMMIT_SECTIONS = ['Title', 'Body', 'Attribution'];
 
 /**
  * Convert a filesystem path to POSIX separators for deterministic messages and keys.
@@ -427,6 +428,90 @@ export function extractHeadingIds(content) {
   }
 
   return ids;
+}
+
+/**
+ * Extract top-level `## Heading` sections outside YAML frontmatter and fenced
+ * code blocks, preserving each section's raw Markdown body.
+ */
+export function extractH2Sections(content) {
+  const normalized = content.replace(/\r\n/g, '\n');
+  const rawLines = normalized.split('\n');
+  const maskedLines = maskFencedCodeBlocks(stripFrontmatterPreserveLines(normalized)).split('\n');
+  const sections = new Map();
+  const duplicates = [];
+
+  const boundaries = [];
+  for (let i = 0; i < maskedLines.length; i += 1) {
+    const match = maskedLines[i].match(/^ {0,3}(#{1,2})(?:[ \t]+(.*?))?[ \t]*$/);
+    if (!match) continue;
+    const level = match[1].length;
+    let title = (match[2] ?? '').replace(/[ \t]+#+[ \t]*$/, '').trim();
+    if (/^#+$/.test(title)) {
+      title = '';
+    }
+    boundaries.push({ lineIdx: i, level, title });
+  }
+
+  for (let b = 0; b < boundaries.length; b += 1) {
+    const current = boundaries[b];
+    if (current.level !== 2) continue;
+    const endIdx = b + 1 < boundaries.length ? boundaries[b + 1].lineIdx : rawLines.length;
+    const body = rawLines.slice(current.lineIdx + 1, endIdx).join('\n').trim();
+    if (sections.has(current.title)) {
+      duplicates.push(current.title);
+    } else {
+      sections.set(current.title, body);
+    }
+  }
+
+  return { sections, duplicates };
+}
+
+function checkSharedCommitSkillSections(absRoot, errors) {
+  const baseRel = 'skills/core/commit-message/SKILL.md';
+  const jjRel = 'skills/core/jj-commit-message/SKILL.md';
+  const baseAbs = path.join(absRoot, baseRel);
+  const jjAbs = path.join(absRoot, jjRel);
+
+  if (
+    !fs.existsSync(baseAbs) ||
+    !fs.statSync(baseAbs).isFile() ||
+    !fs.existsSync(jjAbs) ||
+    !fs.statSync(jjAbs).isFile()
+  ) {
+    return;
+  }
+
+  const baseExtracted = extractH2Sections(fs.readFileSync(baseAbs, 'utf8'));
+  const jjExtracted = extractH2Sections(fs.readFileSync(jjAbs, 'utf8'));
+
+  for (const dup of baseExtracted.duplicates) {
+    if (SHARED_COMMIT_SECTIONS.includes(dup)) {
+      errors.push(`${baseRel}: duplicate shared section '## ${dup}'`);
+    }
+  }
+  for (const dup of jjExtracted.duplicates) {
+    if (SHARED_COMMIT_SECTIONS.includes(dup)) {
+      errors.push(`${jjRel}: duplicate shared section '## ${dup}'`);
+    }
+  }
+
+  for (const heading of SHARED_COMMIT_SECTIONS) {
+    const baseBody = baseExtracted.sections.get(heading);
+    const jjBody = jjExtracted.sections.get(heading);
+    if (baseBody === undefined) {
+      errors.push(`${baseRel}: missing required shared section '## ${heading}'`);
+    }
+    if (jjBody === undefined) {
+      errors.push(`${jjRel}: missing required shared section '## ${heading}'`);
+    }
+    if (baseBody !== undefined && jjBody !== undefined && baseBody !== jjBody) {
+      errors.push(
+        `${jjRel}: shared section '## ${heading}' differs from ${baseRel} (keep both synced so headless --tools "" and standalone installs stay self-contained)`,
+      );
+    }
+  }
 }
 
 function parseLinkDestination(text, openParenIdx) {
@@ -1082,6 +1167,9 @@ export function checkRepo(rootDir) {
   // 3. Maintained Markdown files: relative links, #heading anchors, and no em dashes.
   const maintainedMdFiles = collectMaintainedMarkdownFiles(absRoot);
   const headingCache = new Map();
+
+  // 4. Shared commit-message section parity between commit-message and jj-commit-message.
+  checkSharedCommitSkillSections(absRoot, errors);
 
   function getHeadingSet(absFilePath) {
     if (!headingCache.has(absFilePath)) {

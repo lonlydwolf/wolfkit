@@ -6,6 +6,7 @@ import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import {
   checkRepo,
+  extractH2Sections,
   extractHeadingIds,
   extractMarkdownLinks,
   findEmDashes,
@@ -675,5 +676,149 @@ describe('em dash checks', () => {
         result.errors.some((e) => e.includes('resolves into skills/archive/')),
       );
     });
+  });
+});
+
+describe('shared commit-message section parity', () => {
+  const sharedSections = [
+    '## Title',
+    '',
+    'Use imperative titles under 72 characters.',
+    '',
+    '## Body',
+    '',
+    'Explain why when not obvious.',
+    '',
+    '## Attribution',
+    '',
+    'End with `Model: <name>`.',
+    '',
+    '```text',
+    '## Title',
+    'Model: Example',
+    '```',
+  ].join('\n');
+
+  const baseCommitSkill = [
+    '---',
+    'name: commit-message',
+    'description: General commit messages.',
+    '---',
+    '',
+    'General commit rules.',
+    '',
+    sharedSections,
+    '',
+    '## Output',
+    '',
+    'Use `git commit -m`.',
+    '',
+  ].join('\n');
+
+  const jjCommitSkill = [
+    '---',
+    'name: jj-commit-message',
+    'description: JJ commit messages.',
+    '---',
+    '',
+    'JJ commit rules.',
+    '',
+    sharedSections,
+    '',
+    '## Output',
+    '',
+    'Use `jj commit -m`.',
+    '',
+  ].join('\n');
+
+  const manifestWithBoth = JSON.stringify(
+    {
+      name: 'fixture-wolfkit',
+      plugins: [
+        {
+          name: 'wolfkit',
+          source: './skills/core',
+          skills: ['./alpha', './beta', './commit-message', './jj-commit-message'],
+        },
+      ],
+    },
+    null,
+    2,
+  );
+
+  it('passes when shared Title, Body, and Attribution sections match verbatim (including fenced headings)', () => {
+    const parsed = extractH2Sections(baseCommitSkill);
+    assert.deepEqual(parsed.duplicates, []);
+    assert.ok(parsed.sections.get('Attribution').includes('## Title'));
+
+    withFixture(
+      {
+        '.claude-plugin/marketplace.json': manifestWithBoth,
+        'skills/core/commit-message/SKILL.md': baseCommitSkill,
+        'skills/core/jj-commit-message/SKILL.md': jjCommitSkill,
+      },
+      (dir) => {
+        const result = checkRepo(dir);
+        assert.deepEqual(result.errors, []);
+        assert.equal(result.ok, true);
+      },
+    );
+  });
+
+  it('fails when any shared section diverges between commit-message and jj-commit-message', () => {
+    const driftedJj = jjCommitSkill.replace('Model: Example', 'Co-Authored-By: Drift');
+    withFixture(
+      {
+        '.claude-plugin/marketplace.json': manifestWithBoth,
+        'skills/core/commit-message/SKILL.md': baseCommitSkill,
+        'skills/core/jj-commit-message/SKILL.md': driftedJj,
+      },
+      (dir) => {
+        const result = checkRepo(dir);
+        assert.equal(result.ok, false);
+        assert.ok(
+          result.errors.some((e) =>
+            e.includes("shared section '## Attribution' differs from skills/core/commit-message/SKILL.md"),
+          ),
+          `unexpected errors: ${result.errors.join('\n')}`,
+        );
+      },
+    );
+  });
+
+  it('fails when a required shared section is missing or duplicated', () => {
+    const missingBody = jjCommitSkill.replace('## Body\n\nExplain why when not obvious.\n\n', '');
+    withFixture(
+      {
+        '.claude-plugin/marketplace.json': manifestWithBoth,
+        'skills/core/commit-message/SKILL.md': baseCommitSkill,
+        'skills/core/jj-commit-message/SKILL.md': missingBody,
+      },
+      (dir) => {
+        const result = checkRepo(dir);
+        assert.equal(result.ok, false);
+        assert.ok(
+          result.errors.some((e) => e.includes("missing required shared section '## Body'")),
+          `unexpected errors: ${result.errors.join('\n')}`,
+        );
+      },
+    );
+
+    const dupTitle = `${baseCommitSkill}\n## Title\n\nDuplicate.\n`;
+    withFixture(
+      {
+        '.claude-plugin/marketplace.json': manifestWithBoth,
+        'skills/core/commit-message/SKILL.md': dupTitle,
+        'skills/core/jj-commit-message/SKILL.md': jjCommitSkill,
+      },
+      (dir) => {
+        const result = checkRepo(dir);
+        assert.equal(result.ok, false);
+        assert.ok(
+          result.errors.some((e) => e.includes("duplicate shared section '## Title'")),
+          `unexpected errors: ${result.errors.join('\n')}`,
+        );
+      },
+    );
   });
 });

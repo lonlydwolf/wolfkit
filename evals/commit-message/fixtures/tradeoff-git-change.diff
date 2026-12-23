@@ -1,0 +1,30 @@
+diff --git a/src/cache/store.ts b/src/cache/store.ts
+index 55c0e11..91f3b28 100644
+--- a/src/cache/store.ts
++++ b/src/cache/store.ts
+@@ -1,7 +1,12 @@
++const MAX_ENTRY_BYTES = 512 * 1024;
++
+ export class ResponseCache {
+   private readonly entries = new Map<string, string>();
+ 
+   set(key: string, payload: string): boolean {
++    if (Buffer.byteLength(payload, "utf8") > MAX_ENTRY_BYTES) {
++      return false;
++    }
+     this.entries.set(key, payload);
+     return true;
+   }
+diff --git a/src/cache/store.test.ts b/src/cache/store.test.ts
+index 2e94c01..7c81d44 100644
+--- a/src/cache/store.test.ts
++++ b/src/cache/store.test.ts
+@@ -7,3 +7,8 @@ test("ResponseCache stores small payloads", () => {
+   assert.equal(cache.set("k", "ok"), true);
+ });
+ 
++test("ResponseCache skips payloads above 512 KiB", () => {
++  const cache = new ResponseCache();
++  const big = "x".repeat(512 * 1024 + 1);
++  assert.equal(cache.set("big", big), false);
++});

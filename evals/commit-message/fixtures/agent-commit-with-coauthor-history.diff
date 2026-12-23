@@ -1,0 +1,26 @@
+diff --git a/src/cli/flags.ts b/src/cli/flags.ts
+index 4b12e90..e88c31a 100644
+--- a/src/cli/flags.ts
++++ b/src/cli/flags.ts
+@@ -10,6 +10,10 @@ export function parseFlags(argv: readonly string[]): CliFlags {
+     if (arg === "--dry-run" || arg === "-n") {
+       flags.dryRun = true;
+       continue;
+     }
++    if (arg === "--strict") {
++      flags.strict = true;
++      continue;
++    }
+     throw new Error(`Unknown flag: ${arg}`);
+   }
+diff --git a/src/cli/flags.test.ts b/src/cli/flags.test.ts
+index 901a4f2..11c7d83 100644
+--- a/src/cli/flags.test.ts
++++ b/src/cli/flags.test.ts
+@@ -8,3 +8,6 @@ test("parseFlags accepts --dry-run", () => {
+   assert.equal(parseFlags(["--dry-run"]).dryRun, true);
+ });
+ 
++test("parseFlags accepts --strict", () => {
++  assert.equal(parseFlags(["--strict"]).strict, true);
++});
