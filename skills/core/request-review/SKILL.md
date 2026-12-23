@@ -24,7 +24,7 @@ List who wrote what: the user, you, or other agents. Each author answers the fin
 ## 1. Prepare
 
 - Run the repository's checks on what is under review. Do not send work you already know is broken.
-- Pin it: the base and the head (or the working tree, if it is not committed yet), one diff command that shows it, any untracked files included in a working-tree review, and any commits on the branch since its base (pushed or unpushed) excluded from this review.
+- Pin it: the base and the head (or the working tree, if it is not committed yet), one diff command that shows it, any untracked files included in a working-tree review, and anything excluded from this review (commits on the branch since its base, pushed or unpushed, or out-of-scope working-tree paths). For an uncommitted working-tree review, save a snapshot of the reviewed diff and untracked files before step 2 so step 4 can diff only the fixes made since round 1.
 - Write the purpose in one to three sentences.
 - Collect from each author the choices they made on purpose that a reviewer could mistake for a bug, each with its reason. This is the cheapest way to avoid false findings.
 - List any checks or commands the reviewer must not run, such as commands that mutate live host state, hit external or paid services, or compete with heavy local test runs.
@@ -95,7 +95,7 @@ Stop here: do not edit code after the follow-up. Report what remains open, and m
 
 ## 5. Report to the user
 
-- The reviewer's model and effort, what was reviewed (exact range or working tree, including untracked files), and anything on the branch excluded from this review.
+- The reviewer's model and effort, what was reviewed (exact range or working tree, including untracked files), and anything excluded from this review (branch commits since base or out-of-scope working-tree paths).
 - Serious findings still open (unfixed, rejected in follow-up, or newly raised), first, with both positions in two lines each.
 - Normal or new findings still open after the follow-up, with the reviewer's reason and the author's position.
 - What was fixed and accepted, one line per finding, with its author.
