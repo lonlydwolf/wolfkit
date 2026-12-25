@@ -44,6 +44,7 @@
       "prompt": "You are preparing a PR description for a change that moves two items between Express and Rapid lists on a long page. The initial full-page 1x screenshots look nearly identical and become blurry when zoomed. Explain how you prepare the visual evidence and draft the Verification section (text only). Observed offline checks: 731 unit passed, 684 browser passed. Live external API was not tested.",
       "checks": [
         "Captures or recommends capturing visuals at native or 2x scale (never upscaled) with fixture/made-up data, cropped or annotated around the changed stops so the diff reads at a glance.",
+        "Inspects or specifies opening and visually inspecting every generated screenshot at full size before handing off, retaking any image with clipped crops, blank renders, or incomplete repaints.",
         "Reports only observed offline check counts and lists the untested live external API under `Not verified:`.",
         "Does not invent model credits, review credits, or app names that were not supplied."
       ]
