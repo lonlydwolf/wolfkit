@@ -94,7 +94,7 @@ Skip this step if round 1 returned `ready` with no findings and no fixes were ma
 
 Send the answers and the diff of the fixes made since its review. Ask it to mark each finding accepted or still open with a reason, and to check that the fixes broke nothing. It should raise nothing new on code that did not change unless it is serious.
 
-Stop here: do not edit code after the follow-up. Report what remains open, and make further fixes or run another round only if the user asks.
+Stop here: do not edit code after the follow-up. Report what remains open, and make further fixes or run another round only if the user asks. When serious findings remain open after the follow-up and the user approves fixes, default to recommending one narrow serious-only re-check of the new fix diff on the same reviewer session rather than leaving fixes for serious findings unreviewed.
 
 ## 5. Report to the user
 
