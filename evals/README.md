@@ -53,5 +53,5 @@ Run small, paired trials instead of burning quota on large blind sweeps:
 | `evals/jj-commit-message/` | `jj-commit-message` | Conventional titles, omitting redundant bodies, `JJ:` split notes, `Model:` precedence over `Co-Authored-By:` history, and JJ revset/editor safety rails |
 | `evals/land-prs/` | `land-prs` | Head-SHA and CI verification, combined trials with landed glue ownership, review-bot comment triage, pre-merge approval gates, and gitignored-artifact-safe worktree cleanup |
 | `evals/mine-threads/` | `mine-threads` | 1 to 3 proposal cap, structural-first routing of mechanical lint bugs, prompt-injection immunity, and honest host degradation |
-| `evals/spin-up/` | `spin-up` | Pre-launch preference confirmation, non-overlapping file ownership fences, six-block self-contained briefs, fresh-take context hygiene, and shared-JJ safety |
+| `evals/spin-up/` | `spin-up` | Pre-launch model and review confirmation, non-overlapping file ownership fences, six-block self-contained briefs, phase-gated manual-skill handoffs, peer contacts, fresh-take context hygiene, and shared-JJ safety |
 | `evals/talk-through/` | `talk-through` | Paced 3 to 5 question rounds, repo-first fact checking, strongest-objection self-checks, technical defaults vs. labeled creative options, unstuck ramps, conditional stakeholder pause gates, and decision-ledger handoffs |

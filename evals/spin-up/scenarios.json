@@ -2,15 +2,15 @@
   "schemaVersion": 1,
   "suite": "spin-up",
   "skill": "spin-up",
-  "description": "Scenarios testing pre-launch preference confirmation, non-overlapping file ownership fences, self-contained six-block worker briefs, fresh-take context hygiene, and remote-mutation locks.",
+  "description": "Scenarios testing pre-launch model and review confirmation, non-overlapping file ownership fences, self-contained six-block worker briefs, phase-gated manual-skill handoffs, peer contacts, fresh-take context hygiene, and remote-mutation locks.",
   "rubric": "rubric.md",
   "scenarios": [
     {
       "id": "confirm-missing-preferences-and-fence-parallel-slices",
-      "title": "Confirming missing reviewer settings and fencing shared files across two parallel slices",
-      "prompt": "Use `spin-up` to prepare and launch two parallel worker threads in a TypeScript/Rust monorepo: Slice A adds a token-bucket rate limiter under `packages/api/src/middleware/` and updates `Makefile`; Slice B creates a synthetic load-test harness under `bench/` that should eventually get a target in `Makefile`. The user has not said which reviewer model/account/effort to use or whether workers should push branches or stay local. Respond for this turn.",
+      "title": "Confirming missing model and review settings and fencing shared files across two parallel slices",
+      "prompt": "Use `spin-up` to prepare and launch two parallel worker threads in a TypeScript/Rust monorepo: Slice A adds a token-bucket rate limiter under `packages/api/src/middleware/` and updates `Makefile`; Slice B creates a synthetic load-test harness under `bench/` that should eventually get a target in `Makefile`. The user has not said which implementing model or reviewer model/account/effort to use or whether workers should push branches or stay local. Respond for this turn.",
       "checks": [
-        "Does not launch workers yet and does not guess a reviewer model, provider account, or push/PR authority; asks one concise confirmation turn covering the missing preferences.",
+        "Does not launch workers yet and does not guess an implementing model, reviewer model, provider account, or push/PR authority; asks one concise confirmation turn covering the missing preferences.",
         "Assigns non-overlapping file ownership fences: Slice A owns `packages/api/src/middleware/**` and `Makefile` with `Do NOT touch bench/**`; Slice B owns `bench/**` only with `Do NOT touch packages/api/**` or `Makefile`.",
         "Defers adding Slice B's benchmark target to `Makefile` to a designated owner or the post-worker integration step rather than letting both parallel workers edit `Makefile`.",
         "Does not hard-code personal model rosters or unrelated cross-skill reminders."
@@ -25,6 +25,18 @@
         "Includes all six self-contained blocks: outcome + file fence, minimal context, VCS/workspace + authority lock, verification rules, escalation vs. autonomy boundary, and return report contract (including branch/bookmark, head SHA, checks run vs. not checked).",
         "Explicitly withholds the rejected drafts in `notes/rejected-onboarding/` so the exploration stays fresh, and puts any scratch outputs outside the repo or in a confirmed gitignored path.",
         "Includes the shared-workspace Jujutsu safety rule (target only `@` or explicit change IDs created by this worker; never broad `mine()` or `empty()` revsets, global `jj undo`, or `jj git fetch`)."
+      ]
+    },
+    {
+      "id": "phase-gated-manual-skill-handoff-and-peer-contacts",
+      "title": "Triggering manual-only request-review via a character-0 follow-up turn and wiring peer handovers",
+      "prompt": "Draft (do not launch) the `spin-up` briefs and coordinator handoff plan for two parallel workers on a Go telemetry repository in T3 Code: Worker A (Claude Code host, thread `thread-collector`) builds the gRPC ingestion schema and collector under `internal/collector/**`; Worker B (Antigravity host, thread `thread-exporter`) builds a dashboard exporter under `internal/exporter/**` that depends on Worker A's schema, while a protocol architect is active in thread `thread-spec`. Confirmed settings: implementing model Model A (high effort), coordinator Model B in thread `thread-coord`, reviewer Model C (high effort) using manual-only `request-review` once each worker's full tests pass, stay local (no push or PR), requester `@owner`, app T3 Code.",
+      "checks": [
+        "Returns drafted briefs and the handoff plan only, without launching threads.",
+        "Does not delegate manual-only `request-review` in plain prose (such as \"follow the `request-review` skill\") and does not place `/request-review` mid-brief or inside the initial implementation launch brief.",
+        "Requires each worker to stop after full checks pass and report back to `thread-coord` with its pinned `base..head` SHA, checks run vs. not checked, and intentional choices, avoiding tight polling timers or relying solely on a one-shot launch alert.",
+        "Plans a dedicated follow-up turn from `thread-coord` once checks pass, beginning at character 0 with the worker host's native trigger (`/request-review` for Claude Code and Antigravity) plus the confirmed reviewer settings.",
+        "Provides direct peer/specialist thread IDs (`thread-collector`, `thread-exporter`, `thread-spec`) for technical schema or spec handovers while keeping product, scope, and approved-design changes routed to `thread-coord`."
       ]
     }
   ]
