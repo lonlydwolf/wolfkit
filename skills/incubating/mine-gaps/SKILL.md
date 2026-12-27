@@ -49,7 +49,7 @@ Use the gap type to route each finding to the lightest destination that fixes it
 
 - **`Explain now`:** isolated conceptual slips and **`Vocabulary gap`** findings. For every `Vocabulary gap`, include both the plain-English explanation and a compact **Term to keep handy** entry (the term, a one-line meaning, and the exact phrase to use with an agent next time).
 - **`Personal skill`:** repeatable human workflow or review habits (especially **`Specification gap`** and check-habit **`Verification blind spot`** findings). Output one concise **Trigger** + **Habit** cue ready to add to a personal skills list. Stay path-agnostic: never hardcode or assume a local notes file path.
-- **`Faculty course`:** foundational **`Mental-model gap`** or **`Verification blind spot`** findings that recur across **2+ threads** (or show deep multi-turn thrashing in a brand-new domain, explicitly flagged as single-thread evidence). Output a paste-ready `academic-advisor` kickoff block with **`Destination`**, **`Observed baseline`**, and **`Cut list`** so the user can open a course folder, run `init-course`, and paste straight into `academic-advisor`. Never route one-off slips or isolated vocabulary misses to a full Faculty course.
+- **`Faculty course`:** foundational **`Mental-model gap`** or **`Verification blind spot`** findings that recur across **2+ threads** (or show deep multi-turn thrashing in a brand-new domain, explicitly flagged as single-thread evidence). Output a paste-ready `academic-advisor` kickoff block with **`Destination`**, **`Observed baseline`**, and **`Cut list`** so the user can open a course folder, run `init-course`, and paste straight into `academic-advisor` (both require the separate `lonlydwolf/faculty` skill pack). Never route one-off slips or isolated vocabulary misses to a full Faculty course.
 
 ## 4. Keep explanations clear and non-overwhelming (hard cap: 1 to 3 findings)
 
@@ -57,7 +57,7 @@ Return **at most 3 findings total**, ranked by actual rework caused. Never emit 
 
 Every finding must include all four compact parts:
 
-1. **Thread moment:** verbatim T3 thread `link`(s) from `t3_thread_list` or `t3_thread_read` (never bare IDs or plain titles alone) plus what went sideways. When running on user-pasted excerpts without T3 tools, cite the pasted excerpt label and short quote instead, and never invent thread links.
+1. **Thread moment:** for tool-sourced threads, verbatim T3 thread `link`(s) from `t3_thread_list` or `t3_thread_read` (never bare IDs or plain titles alone) plus what went sideways. When citing user-pasted excerpts (regardless of whether T3 tools are available), use the pasted excerpt label and a short quote instead, and never invent thread links.
 2. **Why your gap steered the agent wrong:** what was left open, misnamed, or accepted unchallenged, and why a frontier model defaults to the wrong path there.
 3. **Plain-English explanation:** start with a **thread-first contrast** anchored in that exact thread ("You said X -> agent assumed Y -> the actual term/mechanism is Z"). When the underlying mechanism is abstract, add **one short everyday analogy and explicitly state where the analogy breaks** so it builds clarity without creating a new misconception. Skip textbook lectures and jargon dumps.
 4. **Route + smallest next step:** `Explain now` (plus **Term to keep handy** for vocabulary gaps), `Personal skill` (`Trigger` + `Habit`), or `Faculty course` (paste-ready `academic-advisor` kickoff with `Destination`, `Observed baseline`, and `Cut list`).
