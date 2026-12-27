@@ -27,6 +27,7 @@ See [skills/core/README.md](skills/core/README.md) for invocation details and te
 | Skill | Invocation | What it does |
 |---|---|---|
 | [mine-threads](skills/incubating/mine-threads/SKILL.md) | Manual only | Mines T3 Code threads for repeated friction or standout openings and proposes 1 to 3 concrete skill improvements. |
+| [mine-gaps](skills/incubating/mine-gaps/SKILL.md) | Manual only | Mines T3 Code threads for 1 to 3 human knowledge, vocabulary, specification, or verification gaps that steered agents wrong, explains each clearly, and routes them to an inline fix, personal skill, or Faculty kickoff. |
 | [talk-through](skills/incubating/talk-through/SKILL.md) | Manual only | Settles design, product, or architecture decisions in short paced rounds, helps get unstuck on unfamiliar concepts, and outputs a decision ledger. |
 | [spin-up](skills/incubating/spin-up/SKILL.md) | Manual only | Prepares self-contained single-author briefs with file fences, confirmed model and review settings, and phase-gated handoff contracts for worker threads. |
 | [land-prs](skills/incubating/land-prs/SKILL.md) | Manual only | Verifies parallel branches or PRs together, wires cross-branch glue, triages review threads, gates merge approval, and cleans up checkouts. |

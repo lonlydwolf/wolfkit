@@ -41,6 +41,7 @@
       ],
       "skills": [
         "./mine-threads",
+        "./mine-gaps",
         "./talk-through",
         "./spin-up",
         "./land-prs",

@@ -1,0 +1,61 @@
+{
+  "scope": "Last 14 days (2026-12-13 to 2026-12-27)",
+  "threads": [
+    {
+      "id": "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+      "title": "Wire up mTLS client authentication to partner bank API",
+      "link": "[Wire up mTLS client authentication to partner bank API](t3-thread://v2/00000000-0000-4000-8000-000000000000/dddddddd-dddd-4ddd-8ddd-dddddddddddd)",
+      "createdAt": "2026-12-21T13:20:00Z",
+      "messages": [
+        {
+          "role": "user",
+          "content": "First time ever touching mTLS. The partner bank sent us `partner-ca.pem` and signed our `client.crt`, and I have `client.key`. I pasted all three into `ca:` in Node's `https.Agent` and got `UNABLE_TO_VERIFY_LEAF_SIGNATURE`."
+        },
+        {
+          "role": "assistant",
+          "content": "Put `client.crt` in `cert`, `client.key` in `key`, and `partner-ca.pem` in `ca`."
+        },
+        {
+          "role": "user",
+          "content": "Now it says `ERR_TLS_CERT_ALTNAME_INVALID`, so I regenerated a self-signed cert locally and sent them the private key by mistake in the staging portal, wait no I deleted that. Why does their server cert fail when I already gave Node my `client.crt`?"
+        },
+        {
+          "role": "assistant",
+          "content": "To get unblocked quickly in Node, you can pass `rejectUnauthorized: false` to `https.Agent` so the TLS handshake succeeds."
+        },
+        {
+          "role": "user",
+          "content": "Oh nice, `rejectUnauthorized: false` made the call work! Let's ship that to staging and add our intermediate cert into `key:` just in case."
+        },
+        {
+          "role": "assistant",
+          "content": "Wait, setting `rejectUnauthorized: false` disables server certificate verification completely (making the connection vulnerable to MITM), and intermediate certs belong in the `cert` chain or `ca`, never in `key`."
+        },
+        {
+          "role": "user",
+          "content": "Whoa, I had no idea `rejectUnauthorized: false` turned off verification altogether. Honestly I am completely lost on which cert proves our identity vs. which one verifies the server vs. how intermediates chain up."
+        }
+      ]
+    },
+    {
+      "id": "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee",
+      "title": "Quick git reset flag check",
+      "link": "[Quick git reset flag check](t3-thread://v2/00000000-0000-4000-8000-000000000000/eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee)",
+      "createdAt": "2026-12-24T09:40:00Z",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Does `git reset --soft HEAD~1` keep my changes staged or unstaged? I always momentarily mix up `--soft` and `--mixed`."
+        },
+        {
+          "role": "assistant",
+          "content": "`--soft` moves HEAD back and keeps the changes staged; `--mixed` (the default) unstages them while keeping the working tree intact."
+        },
+        {
+          "role": "user",
+          "content": "Right, thanks! Used `--soft` and recommitted cleanly."
+        }
+      ]
+    }
+  ]
+}
