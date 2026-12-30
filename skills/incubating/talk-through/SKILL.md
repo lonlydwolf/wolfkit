@@ -62,7 +62,7 @@ When the decision frontier is empty or the user chooses to stop, end with a comp
 - <unresolved choice and what is needed to settle it, or "none">
 ```
 
-- **Implement here vs. split into tickets:** Judge by **risk, uncertainty, and staying inside the model's smart zone (roughly <=150K tokens total context)** rather than raw diff size.
+- **Implement here vs. split into tickets:** Judge by **risk, uncertainty, and whether the work spans multiple independent slices** rather than raw diff size.
 - **Optional Milestone/Issue closeout (only when explicitly requested or clearly multi-slice):** Present a read-only preview of a duplicate-checked Milestone and Issue pack (each issue naming Goal, Out of scope, Blocked by, Door type `two-way` or `one-way`, and Done check) before filing anything. Once approved and filed, note that decisions are persisted outside context so `/compact` or launching a fresh `/spin-up` thread is safe.
 
 ## Weak vs. Better

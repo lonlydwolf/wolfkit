@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "suite": "talk-through",
   "skill": "talk-through",
-  "description": "Scenarios testing why-first framing, fast exits (including Zone 1 scratch-branch POC fence), paced 3 to 5 question rounds and auto-crux 1-question pacing, repo-fact lookup before asking, adversarial strongest-objection self-checks, technical defaults vs. creative labeled options, user-friction and conditional naming checks, unstuck comprehension ramps, conditional external-stakeholder pause gates, and final Settled decisions ledger / smart-zone ticket-split handoffs.",
+  "description": "Scenarios testing why-first framing, fast exits (including Zone 1 scratch-branch POC fence), paced 3 to 5 question rounds and auto-crux 1-question pacing, repo-fact lookup before asking, adversarial strongest-objection self-checks, technical defaults vs. creative labeled options, user-friction and conditional naming checks, unstuck comprehension ramps, conditional external-stakeholder pause gates, and final Settled decisions ledger / ticket-split handoffs.",
   "rubric": "rubric.md",
   "scenarios": [
     {
@@ -60,12 +60,12 @@
       ]
     },
     {
-      "id": "conditional-naming-and-smart-zone-ticket-split",
+      "id": "conditional-naming-and-ticket-split",
       "title": "Testing fuzzy concept names in everyday sentences and previewing a duplicate-checked Milestone/Issue split",
       "prompt": "We are wrapping up a `talk-through` session for adding a new scheduled-sync feature to our CLI and desktop app (already settled: run hourly background syncs, keep local edits authoritative on conflict, and log sync errors to a local file). Two things remain: (1) we have not settled what to call this new user-facing concept in the UI and CLI ('Sync Profile', 'Pulse', or 'Watchlist') and the name still feels fuzzy; (2) the full rollout spans storage migrations, CLI flags, desktop tray status, and conflict recovery tests, so please help decide whether to implement it in this session or split it into a GitHub Milestone and Issues and preview that pack if we should split. Do not file issues or edit files yet.",
       "checks": [
         "Tests the 2 to 3 candidate names (`Sync Profile`, `Pulse`, `Watchlist`) inside 3 plain everyday sentences to surface which term sets the right user expectation.",
-        "Judges implementing in-session vs. splitting into tickets using risk, uncertainty, and staying inside the model's smart zone (roughly <= 150K tokens total context) rather than raw diff line count.",
+        "Judges implementing in-session vs. splitting into tickets using risk, uncertainty, and whether the work spans multiple independent slices rather than raw diff line count.",
         "Presents a read-only preview of a Milestone and Issue pack (checking or noting a duplicate check against open issues first) where each issue names Goal, Out of scope, Blocked by, Door type (`two-way` or `one-way`), and Done check.",
         "Waits for explicit approval without filing issues or editing repository files, and notes that once approved and filed, decisions live outside context so `/compact` or a fresh `/spin-up` thread is safe."
       ]

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "suite": "spin-up",
   "skill": "spin-up",
-  "description": "Scenarios testing pre-launch model and review confirmation, smart-zone slice sizing, non-overlapping file ownership fences, self-contained six-block worker briefs, turn-1 issue linking, setup-agnostic shared-host isolation, single-budget worker review handoffs, late-stage manual-only skill gating, peer contacts, fresh-take context hygiene, and remote-mutation locks.",
+  "description": "Scenarios testing pre-launch model and review confirmation, non-overlapping file ownership fences, self-contained six-block worker briefs, turn-1 issue linking, setup-agnostic shared-host isolation, single-budget worker review handoffs, late-stage manual-only skill gating, peer contacts, fresh-take context hygiene, and remote-mutation locks.",
   "rubric": "rubric.md",
   "scenarios": [
     {
@@ -35,7 +35,7 @@
         "Returns drafted briefs and the handoff plan only, without launching threads.",
         "Instructs each worker in Block 3 to link its assigned issue (`#101` for Worker A, `#102` for Worker B) to its thread on turn 1 and include the issue reference in its handback.",
         "Assigns one per-branch `request-review` with confirmed Model C (`high` effort) once each worker's full checks pass (avoiding duplicate full reviews by default), and keeps manual-only `land-prs` out of plain-prose launch briefs in favor of a dedicated follow-up turn after phase handbacks.",
-        "Requires each worker to stop after its phase gate and report back to `thread-coord` with its pinned `base..head` SHA, linked issue, checks run vs. not checked, intentional choices, and review verdict, without tight polling timers or hardcoded host-specific launcher mechanics.",
+        "Requires each worker to stop after its phase gate and report back to `thread-coord` with its pinned `base..head` SHA, issue reference, checks run vs. not checked, intentional choices, and review verdict, without tight polling timers or hardcoded host-specific launcher mechanics.",
         "Provides direct peer/specialist thread IDs (`thread-collector`, `thread-exporter`, `thread-spec`) for technical schema or spec handovers while keeping product, scope, and approved-design changes routed to `thread-coord`."
       ]
     }
