@@ -59,7 +59,7 @@ If nothing in the inspected threads or PR review comments clears the bar for a d
 Every proposal must include all five parts:
 
 1. **Kind and target:** targeted edit or deletion in an existing skill/doc (with file path if present in the workspace), one small new skill (proposed name), or structural tooling fix (specific script, linter, CI check, or git hook).
-2. **Evidence:** verbatim T3 thread `link`(s) from `t3_thread_list` or `t3_thread_read` and/or verbatim GitHub PR/comment URLs (never bare IDs or plain titles alone) paired with the specific observed failure, correction, or effective move. When running on user-pasted excerpts without T3 tools, cite the pasted excerpt label and short quote instead, and never invent links.
+2. **Evidence:** verbatim T3 thread `link`(s) from `t3_thread_list` or `t3_thread_read` and/or verbatim GitHub PR/comment URLs whenever supplied (never bare IDs or plain titles alone) paired with the specific observed failure, correction, or effective move. When user-pasted excerpts supply no URLs, cite the pasted excerpt label and short quote instead, and never invent links.
 3. **What improves immediately:** the concrete change the user will notice on the next similar task.
 4. **Why it changes frontier-model behavior:** why a strong model otherwise drifts or fails without this change, showing it is not a no-op reminder.
 5. **Smallest concrete next edit:** the minimal diff, exact section change, rule deletion, new skill sketch, or concrete check rule to apply once approved.
