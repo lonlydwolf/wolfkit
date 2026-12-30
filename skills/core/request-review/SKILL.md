@@ -1,14 +1,13 @@
 ---
 name: request-review
-description: Have a second model review a finished task or a whole change, with each author answering the findings on their own work.
-disable-model-invocation: true
+description: "Use only when the user or a task brief explicitly requests a second-model review of a finished task or whole change, with each author answering findings on their own work."
 ---
 
-The user has asked for a review. A second model checks the work and reports. The author of each part decides what to do with the findings on that part and makes the fixes. The whole exchange is one full review and at most one short follow-up. Run it from the thread coordinating this change (an orchestrator or the sole author of a standalone task).
+The user or task brief has asked for a review. A second model checks the work and reports. The author of each part decides what to do with the findings on that part and makes the fixes. The whole exchange is one full review and at most one short follow-up. Run it from the thread coordinating the scope under review: a worker thread coordinates review of its own branch, and an orchestrator or sole author coordinates review of a standalone change or combined cross-branch result.
 
 ## What is under review
 
-The user names it. If they did not, ask.
+The user or task brief names it. If neither did, ask.
 
 - **One finished task.** Review it as soon as it is done, while its author still remembers every choice.
 - **The whole change, before a pull request.** This review is mostly about how the parts fit together. Run the repository's checks on the combined result first.

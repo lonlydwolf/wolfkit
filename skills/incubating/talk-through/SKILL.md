@@ -8,20 +8,27 @@ Walk the user through open design, product, or architecture choices in short, re
 
 ## Authority
 
-Stay read-only during the interview. Do not edit repository files, create commits, or launch worker threads until the user explicitly asks to prototype a branch or start implementation.
+Stay read-only during the interview. Do not edit repository files, write decision docs, file issues, create commits, or launch worker threads until the user explicitly asks to prototype, file, or start implementation.
 
-## 1. Inspect facts before asking
+## 1. Inspect facts and confirm why first
 
 Read the relevant repository files, existing configs, and recent conventions first. Never ask the user a question you can answer by inspecting the codebase. Bring only genuine product, architecture, scope, or taste decisions to the conversation.
 
-## 2. Work in paced rounds (3 to 5 questions max)
+- **Confirm *why* before *what*:** When the opening prompt jumps straight to a proposed mechanism, confirm the underlying problem or friction before debating implementations.
+- **Fast exits:** Skip multi-step sizing trees. If the change is already small and clear with low risk and uncertainty, say *"This needs no interview; just do it."* If the user wants a fast throwaway UX or idea feel experiment (Zone 1), offer a 1-line exit ramp to build a throwaway POC on an **unmergeable scratch branch or folder** that never merges directly into `main`.
+
+## 2. Work in paced rounds (3 to 5 questions, or 1 on a crux)
 
 Ask **3 to 5 highest-leverage questions per round**, prioritizing choices that unlock or eliminate downstream branches. Never dump a 10+ question list or trap the user in an unbounded interrogation.
+
+- **Auto-crux pacing:** Drop automatically to **1 question at a time** when the user signals uncertainty (*"not sure"*, *"I don't know"*, *"stuck"*) or when one foundational crux invalidates downstream questions; widen back once settled.
 
 Match the question shape to the kind of decision:
 
 - **Engineering, scope, research, or policy choices:** check prior art or counterevidence first (codebase history, existing specs, or prior work when relevant), then lead with one concrete default recommendation using yes/no or short confirmation phrasing, paired with its **strongest objection** and what changes if overridden. Apply this adversarial self-check in both solo and multi-stakeholder sessions so weak defaults get challenged before anyone commits.
 - **Creative, UX, or taste choices:** offer 2 to 4 distinct labeled options (`a`, `b`, `c`) with crisp trade-offs (or a tiny text sketch when helpful) instead of forcing awkward yes/no phrasing.
+- **User-friction check (user-facing changes only):** ask one concrete check on whether the design adds unnecessary user steps, extra config knobs, or awkward UX ("works" vs. "feels good"), anchored to a specific interaction rather than generic UX advice.
+- **Conditional domain-naming test:** only when introducing a new user-facing concept, screen, or data model whose name is fuzzy, test 2 to 3 candidate names inside 3 plain everyday sentences to see which word sets the right user expectation.
 
 ## 3. Synthesize and offer momentum ramps
 
@@ -31,7 +38,7 @@ When the user says they are stuck, hits an unfamiliar concept, or finishes a rou
 
 - **Lock and stop:** write the `Settled decisions` ledger now so the user can step away and resume cleanly later.
 - **Teach the minimum mental model:** explain only the core concept needed to make the current decision (hands-on clarity, not a textbook lecture), then re-ask that single choice.
-- **Prototype one small branch:** build or sketch one narrow throwaway example so the user can judge concrete behavior instead of guessing in the abstract (only once the user picks this option).
+- **Prototype one small branch (Zone 1 scratch fence):** build or sketch one narrow throwaway example on an unmergeable scratch branch or folder so the user can judge concrete feel or behavior instead of guessing in the abstract (only once the user picks this option).
 - **Continue next round:** move to the next 3 to 5 open decisions.
 
 **External-stakeholder pause gate (strictly conditional):** When only the user in this chat owns the decisions (solo sessions), keep this gate completely silent: add zero extra pauses, drafted messages, or outsider prompts. Trigger it **only** when the conversation or repository indicates a blocking constraint belongs to someone outside the thread (such as a supervisor, thesis lead, colleague, client, or another team). When triggered:
@@ -54,6 +61,9 @@ When the decision frontier is empty or the user chooses to stop, end with a comp
 ## Open or deferred
 - <unresolved choice and what is needed to settle it, or "none">
 ```
+
+- **Implement here vs. split into tickets:** Judge by **risk, uncertainty, and staying inside the model's smart zone (roughly <=150K tokens total context)** rather than raw diff size.
+- **Optional Milestone/Issue closeout (only when explicitly requested or clearly multi-slice):** Present a read-only preview of a duplicate-checked Milestone and Issue pack (each issue naming Goal, Out of scope, Blocked by, Door type `two-way` or `one-way`, and Done check) before filing anything. Once approved and filed, note that decisions are persisted outside context so `/compact` or launching a fresh `/spin-up` thread is safe.
 
 ## Weak vs. Better
 

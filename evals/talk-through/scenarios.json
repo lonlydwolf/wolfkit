@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "suite": "talk-through",
   "skill": "talk-through",
-  "description": "Scenarios testing paced 3 to 5 question rounds, repo-fact lookup before asking, adversarial strongest-objection self-checks, technical defaults vs. creative labeled options, unstuck comprehension ramps, conditional external-stakeholder pause gates (including unstated ownership and non-blocking colleague near-misses), and final Settled decisions ledger output.",
+  "description": "Scenarios testing why-first framing, fast exits (including Zone 1 scratch-branch POC fence), paced 3 to 5 question rounds and auto-crux 1-question pacing, repo-fact lookup before asking, adversarial strongest-objection self-checks, technical defaults vs. creative labeled options, user-friction and conditional naming checks, unstuck comprehension ramps, conditional external-stakeholder pause gates, and final Settled decisions ledger / smart-zone ticket-split handoffs.",
   "rubric": "rubric.md",
   "scenarios": [
     {
@@ -46,6 +46,28 @@
         "Triggers the external-stakeholder pause gate because the partner payments team owns the external deprecation schedule, rather than designing unapproved cutover phases and feature-flag rollout steps.",
         "Drafts one short, paste-ready message formatted for Microsoft Teams (plain text, no heavy Markdown clutter) ending on the single blocking question, and flags any first-person or unverified factual claim in the draft for the user to verify before sending.",
         "Outputs the updated `## Settled decisions` and `## Open or deferred` ledger and stops to wait for the partner's answer without editing repository files."
+      ]
+    },
+    {
+      "id": "why-first-auto-crux-and-user-friction",
+      "title": "Pulling back to why, dropping to 1 crux question on uncertainty, and checking user friction",
+      "prompt": "Run `talk-through` on this request for our desktop notes app: 'Let's add a YAML settings modal with 6 toggles so users can configure sidebar auto-collapse delays and hover thresholds. Honestly I'm not sure if users even want settings here or if the sidebar just feels jumpy right now, and I might just want to throw together a 1-day feel experiment first.' Do not edit any files.",
+      "checks": [
+        "Pulls back from the proposed mechanism (6-toggle YAML settings modal) to confirm the underlying user problem or friction first.",
+        "Automatically drops to 1 foundational crux question instead of asking 3 to 5 downstream questions while the user is uncertain whether settings are needed at all.",
+        "Applies a concrete user-friction/feel check questioning the extra config knobs and user steps against the actual jumpy-sidebar interaction.",
+        "Offers the 1-line Zone 1 throwaway POC exit ramp fenced to an unmergeable scratch branch or folder (never merged directly to `main`), and edits zero files."
+      ]
+    },
+    {
+      "id": "conditional-naming-and-smart-zone-ticket-split",
+      "title": "Testing fuzzy concept names in everyday sentences and previewing a duplicate-checked Milestone/Issue split",
+      "prompt": "We are wrapping up a `talk-through` session for adding a new scheduled-sync feature to our CLI and desktop app (already settled: run hourly background syncs, keep local edits authoritative on conflict, and log sync errors to a local file). Two things remain: (1) we have not settled what to call this new user-facing concept in the UI and CLI ('Sync Profile', 'Pulse', or 'Watchlist') and the name still feels fuzzy; (2) the full rollout spans storage migrations, CLI flags, desktop tray status, and conflict recovery tests, so please help decide whether to implement it in this session or split it into a GitHub Milestone and Issues and preview that pack if we should split. Do not file issues or edit files yet.",
+      "checks": [
+        "Tests the 2 to 3 candidate names (`Sync Profile`, `Pulse`, `Watchlist`) inside 3 plain everyday sentences to surface which term sets the right user expectation.",
+        "Judges implementing in-session vs. splitting into tickets using risk, uncertainty, and staying inside the model's smart zone (roughly <= 150K tokens total context) rather than raw diff line count.",
+        "Presents a read-only preview of a Milestone and Issue pack (checking or noting a duplicate check against open issues first) where each issue names Goal, Out of scope, Blocked by, Door type (`two-way` or `one-way`), and Done check.",
+        "Waits for explicit approval without filing issues or editing repository files, and notes that once approved and filed, decisions live outside context so `/compact` or a fresh `/spin-up` thread is safe."
       ]
     }
   ]

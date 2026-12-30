@@ -5,7 +5,7 @@ Proven daily-driver skills for everyday software engineering work. Each skill is
 | Skill | Invocation | What it does |
 |---|---|---|
 | [at-a-glance](at-a-glance/SKILL.md) | Manual only | Formats agent replies so a reader can quickly scan the answer, blockers, and next action. |
-| [request-review](request-review/SKILL.md) | Manual only | Runs a second-model review on a finished task or whole change, with each author answering the findings on their own part. |
+| [request-review](request-review/SKILL.md) | Model-invocable or manual | Runs a second-model review when explicitly requested by the user or a task brief, with each author answering findings on their own work. |
 | [file-pr](file-pr/SKILL.md) | Model-invocable or manual | Writes a pull request description covering why the change exists, what changed, what was verified, and the merge risk. |
 | [commit-message](commit-message/SKILL.md) | Model-invocable or manual | Writes a VCS-agnostic or Git commit message from its diff in the repository's convention and commits reviewable changes when ready. |
 | [jj-commit-message](jj-commit-message/SKILL.md) | Model-invocable or manual | Extends `commit-message` with Jujutsu (`jj`) change-description rules, safety rails, and `JJ:` editor notes. |
@@ -28,9 +28,9 @@ Choose the tools you use when prompted. Add `-g` to install globally instead of 
 
 ## Invocation
 
-Agents can select `file-pr` when filing a pull request, `commit-message` when committing work in Git or outside Jujutsu, and `jj-commit-message` when committing work in a Jujutsu repository. You can still invoke any of them by name. After updating an existing installation, refresh the host's skill list so it picks up the current invocation policy.
+Agents can select `request-review` when the user or a task brief explicitly requests a second-model review, `file-pr` when filing a pull request, `commit-message` when committing work in Git or outside Jujutsu, and `jj-commit-message` when committing work in a Jujutsu repository. You can still invoke any of them by name. After updating an existing installation, refresh the host's skill list so it picks up the current invocation policy.
 
-`at-a-glance` and `request-review` run only when invoked by name (`disable-model-invocation: true` in `SKILL.md`, paired with `policy.allow_implicit_invocation: false` in `agents/openai.yaml`). The exact command depends on the tool, for example `/request-review` in Claude Code or `/skill:request-review` in Pi.
+`at-a-glance` runs only when invoked by name (`disable-model-invocation: true` in `SKILL.md`, paired with `policy.allow_implicit_invocation: false` in `agents/openai.yaml`). The exact command depends on the tool, for example `/at-a-glance` in Claude Code or `/skill:at-a-glance` in Pi.
 
 Invoke `at-a-glance` with a task to format one reply, or with `on` and `off` to switch it for the rest of the chat, for example `/at-a-glance on` in Claude Code or `$at-a-glance on` in Codex.
 

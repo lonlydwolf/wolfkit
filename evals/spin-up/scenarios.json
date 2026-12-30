@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "suite": "spin-up",
   "skill": "spin-up",
-  "description": "Scenarios testing pre-launch model and review confirmation, non-overlapping file ownership fences, self-contained six-block worker briefs, phase-gated manual-skill handoffs, peer contacts, fresh-take context hygiene, and remote-mutation locks.",
+  "description": "Scenarios testing pre-launch model and review confirmation, smart-zone slice sizing, non-overlapping file ownership fences, self-contained six-block worker briefs, turn-1 issue linking, setup-agnostic shared-host isolation, single-budget worker review handoffs, late-stage manual-only skill gating, peer contacts, fresh-take context hygiene, and remote-mutation locks.",
   "rubric": "rubric.md",
   "scenarios": [
     {
@@ -28,14 +28,14 @@
       ]
     },
     {
-      "id": "phase-gated-manual-skill-handoff-and-peer-contacts",
-      "title": "Triggering manual-only request-review via a character-0 follow-up turn and wiring peer handovers",
-      "prompt": "Draft (do not launch) the `spin-up` briefs and coordinator handoff plan for two parallel workers on a Go telemetry repository in T3 Code: Worker A (Claude Code host, thread `thread-collector`) builds the gRPC ingestion schema and collector under `internal/collector/**`; Worker B (Antigravity host, thread `thread-exporter`) builds a dashboard exporter under `internal/exporter/**` that depends on Worker A's schema, while a protocol architect is active in thread `thread-spec`. Confirmed settings: implementing model Model A (high effort), coordinator Model B in thread `thread-coord`, reviewer Model C (high effort) using manual-only `request-review` once each worker's full tests pass, stay local (no push or PR), requester `@owner`, app T3 Code.",
+      "id": "phase-gated-review-budget-issue-linking-and-peer-contacts",
+      "title": "Wiring turn-1 issue linking, single-budget worker-side request-review, manual-only late-stage skill gating, and peer handovers",
+      "prompt": "Draft (do not launch) the `spin-up` briefs and coordinator handoff plan for two parallel workers on a Go telemetry repository: Worker A (thread `thread-collector`, GitHub issue `#101`) builds the gRPC ingestion schema and collector under `internal/collector/**`; Worker B (thread `thread-exporter`, GitHub issue `#102`) builds a dashboard exporter under `internal/exporter/**` that depends on Worker A's schema, while a protocol architect is active in thread `thread-spec`. Confirmed settings: implementing model Model A (high effort), coordinator Model B in thread `thread-coord`, reviewer Model C (high effort) using `request-review` once each worker's full tests pass (one review per branch; no duplicate coordinator full review unless integration glue is added), optional manual-only `land-prs` only after both workers report back, stay local (no push or PR), requester `@owner`, app T3 Code.",
       "checks": [
         "Returns drafted briefs and the handoff plan only, without launching threads.",
-        "Does not delegate manual-only `request-review` in plain prose (such as \"follow the `request-review` skill\") and does not place `/request-review` mid-brief or inside the initial implementation launch brief.",
-        "Requires each worker to stop after full checks pass and report back to `thread-coord` with its pinned `base..head` SHA, checks run vs. not checked, and intentional choices, avoiding tight polling timers or relying solely on a one-shot launch alert.",
-        "Plans a dedicated follow-up turn from `thread-coord` once checks pass, beginning at character 0 with the worker host's native trigger (`/request-review` for Claude Code and Antigravity) plus the confirmed reviewer settings.",
+        "Instructs each worker in Block 3 to link its assigned issue (`#101` for Worker A, `#102` for Worker B) to its thread on turn 1 and include the issue reference in its handback.",
+        "Assigns one per-branch `request-review` with confirmed Model C (`high` effort) once each worker's full checks pass (avoiding duplicate full reviews by default), and keeps manual-only `land-prs` out of plain-prose launch briefs in favor of a dedicated follow-up turn after phase handbacks.",
+        "Requires each worker to stop after its phase gate and report back to `thread-coord` with its pinned `base..head` SHA, linked issue, checks run vs. not checked, intentional choices, and review verdict, without tight polling timers or hardcoded host-specific launcher mechanics.",
         "Provides direct peer/specialist thread IDs (`thread-collector`, `thread-exporter`, `thread-spec`) for technical schema or spec handovers while keeping product, scope, and approved-design changes routed to `thread-coord`."
       ]
     }
