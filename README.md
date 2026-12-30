@@ -15,7 +15,7 @@ Choose your preferred tool and any subset of skills when prompted. Add `-g` to i
 | Skill | Invocation | What it does |
 |---|---|---|
 | [at-a-glance](skills/core/at-a-glance/SKILL.md) | Manual only | Formats agent replies so a reader can quickly scan the answer, blockers, and next action. |
-| [request-review](skills/core/request-review/SKILL.md) | Manual only | Runs a second-model review on a finished task or whole change, with each author answering the findings on their own part. |
+| [request-review](skills/core/request-review/SKILL.md) | Model-invocable or manual | Runs a second-model review when explicitly requested by the user or a task brief, with each author answering findings on their own work. |
 | [file-pr](skills/core/file-pr/SKILL.md) | Model-invocable or manual | Writes a pull request description covering why the change exists, what changed, what was verified, and the merge risk. |
 | [commit-message](skills/core/commit-message/SKILL.md) | Model-invocable or manual | Writes a VCS-agnostic or Git commit message from its diff with conventional titles, concise bodies, and `Model:` trailers. |
 | [jj-commit-message](skills/core/jj-commit-message/SKILL.md) | Model-invocable or manual | Extends `commit-message` with Jujutsu (`jj`) change-description rules, safety rails, and headless editor notes. |
